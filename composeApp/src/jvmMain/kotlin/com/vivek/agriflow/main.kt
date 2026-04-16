@@ -2,12 +2,16 @@ package com.vivek.agriflow
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.vivek.agriflow.di.initKoin
 
-fun main() = application {
-    Window(
-        onCloseRequest = ::exitApplication,
-        title = "AgriFlow",
-    ) {
-        App()
+fun main() {
+    initKoin()
+    application {
+        Window(
+            onCloseRequest = ::exitApplication,
+            title = "AgriFlow",
+        ) {
+            App()
+        }
     }
 }

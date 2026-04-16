@@ -1,47 +1,26 @@
 package com.vivek.agriflow.ui.screens.weather
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-
-private data class DayForecast(
-    val dayLabel: String,
-    val highC: Int,
-    val lowC: Int,
-    val condition: String,
-    val rainChancePercent: Int,
-)
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WeatherScreen(onBack: () -> Unit) {
-    val forecast = listOf(
-        DayForecast("Wed", 32, 24, "Partly cloudy", 20),
-        DayForecast("Thu", 31, 23, "Hazy sunshine", 10),
-        DayForecast("Fri", 30, 22, "Thunderstorms", 65),
-        DayForecast("Sat", 29, 22, "Light rain", 45),
-        DayForecast("Sun", 30, 23, "Mostly sunny", 5),
-    )
+fun WeatherScreen(
+    onBack: () -> Unit,
+    viewModel: WeatherViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsState()
 
     Scaffold(
         topBar = {
@@ -55,49 +34,70 @@ fun WeatherScreen(onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier.padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Punjab — Ludhiana (stub)", style = MaterialTheme.typography.labelMedium)
-                        Text("28°C", style = MaterialTheme.typography.displayMedium)
-                        Text("Partly cloudy", style = MaterialTheme.typography.titleMedium)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            WeatherStat("Humidity", "62%")
-                            WeatherStat("Wind", "12 km/h NE")
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            WeatherStat("UV index", "7 (high)")
-                            WeatherStat("Rain (24h)", "0 mm")
-                        }
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            when {
+                state.isLoading -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
+                state.error != null -> {
+                    Column(
+                        modifier = Modifier.align(Alignment.Center).padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(state.error!!, color = MaterialTheme.colorScheme.error)
+                        Spacer(Modifier.height(8.dp))
+                        Button(onClick = { viewModel.loadWeather() }) { Text("Retry") }
                     }
                 }
-            }
-            item {
-                Text("5-day forecast", style = MaterialTheme.typography.titleMedium)
-            }
-            items(forecast) { day ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        Modifier.padding(12.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                state.current != null -> {
+                    val current = state.current!!
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(day.dayLabel, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(0.2f))
-                        Column(Modifier.weight(0.5f)) {
-                            Text(day.condition, style = MaterialTheme.typography.bodyMedium)
-                            Text("${day.rainChancePercent}% rain", style = MaterialTheme.typography.bodySmall)
+                        item {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                            ) {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("${current.temperatureCelsius.toInt()}°C", style = MaterialTheme.typography.displayMedium)
+                                    Text(current.description, style = MaterialTheme.typography.titleMedium)
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        WeatherStat("Humidity", "${current.humidity}%")
+                                        WeatherStat("Wind", "${current.windSpeedKmh} km/h")
+                                    }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        WeatherStat("UV Index", "${current.uvIndex}")
+                                        WeatherStat("Rain", "${current.rainfallMm} mm")
+                                    }
+                                }
+                            }
                         }
-                        Text(
-                            "${day.highC}° / ${day.lowC}°",
-                            style = MaterialTheme.typography.titleSmall,
-                        )
+                        if (state.forecasts.isNotEmpty()) {
+                            item {
+                                Text("Forecast", style = MaterialTheme.typography.titleMedium)
+                            }
+                            items(state.forecasts) { day ->
+                                Card(modifier = Modifier.fillMaxWidth()) {
+                                    Row(
+                                        Modifier.padding(12.dp).fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(day.date.toString(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(0.3f))
+                                        Column(Modifier.weight(0.4f)) {
+                                            Text(day.description, style = MaterialTheme.typography.bodyMedium)
+                                            Text("${day.rainfallMm}mm rain", style = MaterialTheme.typography.bodySmall)
+                                        }
+                                        Text(
+                                            "${day.maxTempCelsius.toInt()}° / ${day.minTempCelsius.toInt()}°",
+                                            style = MaterialTheme.typography.titleSmall,
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -2,6 +2,7 @@ package com.vivek.agriflow.navigation
 
 import kotlinx.serialization.Serializable
 
+@Serializable object AuthGraphRoute
 @Serializable object PhoneInputRoute
 @Serializable object OtpVerificationRoute
 @Serializable object DashboardRoute

@@ -3,7 +3,9 @@ package com.vivek.agriflow.navigation
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import com.vivek.agriflow.ui.screens.auth.AuthViewModel
 import com.vivek.agriflow.ui.screens.auth.PhoneInputScreen
 import com.vivek.agriflow.ui.screens.auth.OtpVerificationScreen
 import com.vivek.agriflow.ui.screens.dashboard.DashboardScreen
@@ -20,20 +22,33 @@ import com.vivek.agriflow.ui.screens.disease.DiseaseDetectScreen
 import com.vivek.agriflow.ui.screens.disease.DiagnosisHistoryScreen
 import com.vivek.agriflow.ui.screens.alarm.AlarmListScreen
 import com.vivek.agriflow.ui.screens.alarm.CreateAlarmScreen
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = PhoneInputRoute) {
-        composable<PhoneInputRoute> {
-            PhoneInputScreen(onOtpSent = { navController.navigate(OtpVerificationRoute) })
-        }
-        composable<OtpVerificationRoute> {
-            OtpVerificationScreen(onVerified = {
-                navController.navigate(DashboardRoute) {
-                    popUpTo(PhoneInputRoute) { inclusive = true }
-                }
-            })
+    NavHost(navController = navController, startDestination = AuthGraphRoute) {
+        navigation<AuthGraphRoute>(startDestination = PhoneInputRoute) {
+            composable<PhoneInputRoute> {
+                val parentEntry = navController.getBackStackEntry(AuthGraphRoute)
+                val authViewModel: AuthViewModel = koinViewModel(viewModelStoreOwner = parentEntry)
+                PhoneInputScreen(
+                    onOtpSent = { navController.navigate(OtpVerificationRoute) },
+                    viewModel = authViewModel,
+                )
+            }
+            composable<OtpVerificationRoute> {
+                val parentEntry = navController.getBackStackEntry(AuthGraphRoute)
+                val authViewModel: AuthViewModel = koinViewModel(viewModelStoreOwner = parentEntry)
+                OtpVerificationScreen(
+                    onVerified = {
+                        navController.navigate(DashboardRoute) {
+                            popUpTo(AuthGraphRoute) { inclusive = true }
+                        }
+                    },
+                    viewModel = authViewModel,
+                )
+            }
         }
         composable<DashboardRoute> {
             DashboardScreen(
