@@ -37,5 +37,8 @@ agriflow:
   otp:
     provider: dev
 
+  plantid:
+    api-key: # Set your Plant.id API key here. Leave blank to use built-in knowledge base.
+
 server:
   port: 8080
