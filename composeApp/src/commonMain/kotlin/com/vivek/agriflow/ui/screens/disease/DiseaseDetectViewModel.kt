@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class DiseaseDetectState(
-    val cropType: String = "RICE",
+    val cropType: String = "",
     val imageBase64: String? = null,
     val result: DiseaseResult? = null,
     val isLoading: Boolean = false,

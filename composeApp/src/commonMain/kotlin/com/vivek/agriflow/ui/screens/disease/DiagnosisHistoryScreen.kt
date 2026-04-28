@@ -1,17 +1,17 @@
 package com.vivek.agriflow.ui.screens.disease
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.vivek.agriflow.domain.models.DiseaseResult
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,8 +47,8 @@ fun DiagnosisHistoryScreen(
                 }
                 state.diagnoses.isEmpty() -> {
                     Text(
-                        "No diagnoses yet. Use Disease Detection to scan a crop.",
-                        modifier = Modifier.align(Alignment.Center).padding(16.dp),
+                        "No diagnoses yet",
+                        modifier = Modifier.align(Alignment.Center),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
@@ -58,68 +58,18 @@ fun DiagnosisHistoryScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(state.diagnoses) { diagnosis ->
-                            DiagnosisCard(diagnosis)
+                            Card(modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Text("${diagnosis.diseaseName} — ${(diagnosis.confidence * 100).toInt()}%", style = MaterialTheme.typography.titleSmall)
+                                    Text("Severity: ${diagnosis.severity}", style = MaterialTheme.typography.bodyMedium)
+                                    diagnosis.diagnosedAt?.let {
+                                        Text("Diagnosed: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                    }
+                                }
+                            }
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DiagnosisCard(diagnosis: DiseaseResult) {
-    var expanded by remember { mutableStateOf(false) }
-
-    val severityColor = when (diagnosis.severity.name) {
-        "SEVERE" -> MaterialTheme.colorScheme.errorContainer
-        "MODERATE" -> MaterialTheme.colorScheme.secondaryContainer
-        else -> MaterialTheme.colorScheme.surfaceVariant
-    }
-
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
-        colors = CardDefaults.cardColors(containerColor = severityColor),
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(diagnosis.diseaseName, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                Text(
-                    "${(diagnosis.confidence * 100).toInt()}%",
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text("Severity: ${diagnosis.severity}", style = MaterialTheme.typography.bodySmall)
-                diagnosis.cropType?.let {
-                    Text(it.displayName, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            diagnosis.diagnosedAt?.let {
-                Text("$it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
-            }
-
-            if (expanded && diagnosis.treatments.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
-                HorizontalDivider()
-                Spacer(Modifier.height(4.dp))
-                Text("Treatments:", style = MaterialTheme.typography.titleSmall)
-                diagnosis.treatments.forEach { treatment ->
-                    Text(
-                        "- ${treatment.type}: ${treatment.product} (${treatment.dosage})",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-
-            if (!expanded) {
-                Text("Tap to see treatments", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }
         }
     }

@@ -39,7 +39,7 @@ fun WeatherScreen(
                 state.isLoading -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
-                state.error != null && state.current == null -> {
+                state.error != null -> {
                     Column(
                         modifier = Modifier.align(Alignment.Center).padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -55,7 +55,6 @@ fun WeatherScreen(
                         modifier = Modifier.fillMaxSize().padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        // ─── Current Weather ───
                         item {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
@@ -75,68 +74,9 @@ fun WeatherScreen(
                                 }
                             }
                         }
-
-                        // ─── Pesticide Spray Window ───
-                        state.sprayWindow?.let { spray ->
-                            item {
-                                Text("Pesticide Spray Window", style = MaterialTheme.typography.titleMedium)
-                            }
-                            item {
-                                val containerColor = if (spray.canSprayNow)
-                                    MaterialTheme.colorScheme.tertiaryContainer
-                                else
-                                    MaterialTheme.colorScheme.errorContainer
-                                Card(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    colors = CardDefaults.cardColors(containerColor = containerColor),
-                                ) {
-                                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(
-                                            if (spray.canSprayNow) "Safe to Spray" else "Do Not Spray",
-                                            style = MaterialTheme.typography.titleSmall,
-                                        )
-                                        Text(spray.reason, style = MaterialTheme.typography.bodyMedium)
-                                        spray.nextSafeWindow?.let {
-                                            Text("Next window: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // ─── Alerts ───
-                        if (state.alerts.isNotEmpty()) {
-                            item {
-                                Text("Alerts", style = MaterialTheme.typography.titleMedium)
-                            }
-                            items(state.alerts) { alert ->
-                                val containerColor = when (alert.severity) {
-                                    "CRITICAL", "HIGH" -> MaterialTheme.colorScheme.errorContainer
-                                    "MEDIUM" -> MaterialTheme.colorScheme.secondaryContainer
-                                    else -> MaterialTheme.colorScheme.surfaceVariant
-                                }
-                                Card(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    colors = CardDefaults.cardColors(containerColor = containerColor),
-                                ) {
-                                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                        ) {
-                                            Text(alert.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                                            Text(alert.severity, style = MaterialTheme.typography.labelSmall)
-                                        }
-                                        Text(alert.description, style = MaterialTheme.typography.bodySmall)
-                                    }
-                                }
-                            }
-                        }
-
-                        // ─── Forecast ───
                         if (state.forecasts.isNotEmpty()) {
                             item {
-                                Text("7-Day Forecast", style = MaterialTheme.typography.titleMedium)
+                                Text("Forecast", style = MaterialTheme.typography.titleMedium)
                             }
                             items(state.forecasts) { day ->
                                 Card(modifier = Modifier.fillMaxWidth()) {
@@ -148,46 +88,12 @@ fun WeatherScreen(
                                         Text(day.date.toString(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(0.3f))
                                         Column(Modifier.weight(0.4f)) {
                                             Text(day.description, style = MaterialTheme.typography.bodyMedium)
-                                            if (day.rainfallMm > 0) {
-                                                Text("${day.rainfallMm}mm rain", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                                            }
+                                            Text("${day.rainfallMm}mm rain", style = MaterialTheme.typography.bodySmall)
                                         }
                                         Text(
                                             "${day.maxTempCelsius.toInt()}° / ${day.minTempCelsius.toInt()}°",
                                             style = MaterialTheme.typography.titleSmall,
                                         )
-                                    }
-                                }
-                            }
-                        }
-
-                        // ─── Weather History ───
-                        if (state.history.isNotEmpty()) {
-                            item {
-                                Text("Recent History", style = MaterialTheme.typography.titleMedium)
-                            }
-                            items(state.history.take(10)) { day ->
-                                Card(modifier = Modifier.fillMaxWidth()) {
-                                    Row(
-                                        Modifier.padding(12.dp).fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(day.date, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.3f))
-                                        Column(Modifier.weight(0.4f)) {
-                                            val tempRange = buildString {
-                                                day.minTemp?.let { append("${it.toInt()}°") }
-                                                append(" / ")
-                                                day.maxTemp?.let { append("${it.toInt()}°") }
-                                            }
-                                            Text(tempRange, style = MaterialTheme.typography.bodyMedium)
-                                            day.humidity?.let {
-                                                Text("Humidity: $it%", style = MaterialTheme.typography.bodySmall)
-                                            }
-                                        }
-                                        day.rainfallMm?.let {
-                                            Text("${it}mm", style = MaterialTheme.typography.bodySmall)
-                                        }
                                     }
                                 }
                             }

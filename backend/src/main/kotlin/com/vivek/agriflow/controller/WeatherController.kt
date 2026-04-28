@@ -13,10 +13,6 @@ class WeatherController(private val weatherService: WeatherService) {
     fun current(@RequestParam farmId: String): ResponseEntity<WeatherResponseDto> =
         ResponseEntity.ok(weatherService.getCurrentWeather(farmId))
 
-    @GetMapping("/alerts")
-    fun alerts(@RequestParam farmId: String): ResponseEntity<WeatherAlertsResponseDto> =
-        ResponseEntity.ok(weatherService.getAlerts(farmId))
-
     @GetMapping("/alert-config")
     fun getAlertConfig(@RequestParam farmId: String): ResponseEntity<WeatherAlertConfigDto> =
         ResponseEntity.ok(weatherService.getAlertConfig(farmId))
@@ -27,11 +23,4 @@ class WeatherController(private val weatherService: WeatherService) {
         @RequestBody request: UpdateAlertConfigRequest,
     ): ResponseEntity<WeatherAlertConfigDto> =
         ResponseEntity.ok(weatherService.updateAlertConfig(farmId, request))
-
-    @GetMapping("/history")
-    fun history(
-        @RequestParam farmId: String,
-        @RequestParam(defaultValue = "30") days: Int,
-    ): ResponseEntity<WeatherHistoryResponseDto> =
-        ResponseEntity.ok(weatherService.getWeatherHistory(farmId, days))
 }

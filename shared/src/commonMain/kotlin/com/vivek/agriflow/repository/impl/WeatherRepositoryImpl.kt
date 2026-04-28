@@ -3,8 +3,8 @@ package com.vivek.agriflow.repository.impl
 import com.vivek.agriflow.domain.models.WeatherAlertConfig
 import com.vivek.agriflow.network.ApiRoutes
 import com.vivek.agriflow.network.dto.UpdateAlertConfigRequest
-import com.vivek.agriflow.network.dto.WeatherAlertsResponse
-import com.vivek.agriflow.network.dto.WeatherHistoryResponse
+import com.vivek.agriflow.network.dto.WeatherAlertConfigResponse
+import com.vivek.agriflow.network.dto.WeatherAlertResponse
 import com.vivek.agriflow.network.dto.WeatherResponse
 import com.vivek.agriflow.repository.WeatherRepository
 import io.ktor.client.HttpClient
@@ -22,12 +22,13 @@ class WeatherRepositoryImpl(
         client.get(ApiRoutes.Weather.CURRENT) { parameter("farmId", farmId) }.body()
     }
 
-    override suspend fun getAlerts(farmId: String): Result<WeatherAlertsResponse> = runCatching {
+    override suspend fun getAlerts(farmId: String): Result<WeatherAlertResponse> = runCatching {
         client.get(ApiRoutes.Weather.ALERTS) { parameter("farmId", farmId) }.body()
     }
 
     override suspend fun getAlertConfig(farmId: String): Result<WeatherAlertConfig> = runCatching {
-        client.get(ApiRoutes.Weather.ALERT_CONFIG) { parameter("farmId", farmId) }.body()
+        client.get(ApiRoutes.Weather.ALERT_CONFIG) { parameter("farmId", farmId) }
+            .body<WeatherAlertConfigResponse>().config
     }
 
     override suspend fun updateAlertConfig(
@@ -37,14 +38,6 @@ class WeatherRepositoryImpl(
         client.put(ApiRoutes.Weather.ALERT_CONFIG) {
             parameter("farmId", farmId)
             setBody(request)
-        }.body()
+        }.body<WeatherAlertConfigResponse>().config
     }
-
-    override suspend fun getWeatherHistory(farmId: String, days: Int): Result<WeatherHistoryResponse> =
-        runCatching {
-            client.get(ApiRoutes.Weather.HISTORY) {
-                parameter("farmId", farmId)
-                parameter("days", days)
-            }.body()
-        }
 }

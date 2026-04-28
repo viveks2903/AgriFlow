@@ -40,34 +40,3 @@ data class UpdateAlertConfigRequest(
     val windAlertKmh: Double?,
     val enablePesticideWarning: Boolean?,
 )
-
-data class WeatherAlertDto(
-    val title: String,
-    val description: String,
-    val severity: String, // LOW, MEDIUM, HIGH, CRITICAL
-    val type: String, // RAIN, HEAT, COLD, WIND, PESTICIDE_WARNING
-)
-
-data class WeatherAlertsResponseDto(
-    val alerts: List<WeatherAlertDto>,
-    val pesticideSprayWindow: PesticideSprayWindowDto?,
-)
-
-data class PesticideSprayWindowDto(
-    val canSprayNow: Boolean,
-    val reason: String,
-    val nextSafeWindow: String?, // e.g. "Tomorrow 6:00 AM - 10:00 AM"
-)
-
-data class WeatherHistoryDto(
-    val date: String,
-    val minTemp: Double?,
-    val maxTemp: Double?,
-    val rainfallMm: Double?,
-    val humidity: Int?,
-)
-
-data class WeatherHistoryResponseDto(
-    val farmId: String,
-    val history: List<WeatherHistoryDto>,
-)
