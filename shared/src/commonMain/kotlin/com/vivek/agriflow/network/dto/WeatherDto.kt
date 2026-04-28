@@ -12,16 +12,24 @@ data class WeatherResponse(
 )
 
 @Serializable
-data class WeatherAlertResponse(
-    val alerts: List<WeatherAlertItem>,
-)
-
-@Serializable
 data class WeatherAlertItem(
     val title: String,
     val description: String,
     val severity: String,
-    val issuedAt: String,
+    val type: String,
+)
+
+@Serializable
+data class PesticideSprayWindow(
+    val canSprayNow: Boolean,
+    val reason: String,
+    val nextSafeWindow: String? = null,
+)
+
+@Serializable
+data class WeatherAlertsResponse(
+    val alerts: List<WeatherAlertItem>,
+    val pesticideSprayWindow: PesticideSprayWindow? = null,
 )
 
 @Serializable
@@ -36,4 +44,19 @@ data class UpdateAlertConfigRequest(
 @Serializable
 data class WeatherAlertConfigResponse(
     val config: WeatherAlertConfig,
+)
+
+@Serializable
+data class WeatherHistoryItem(
+    val date: String,
+    val minTemp: Double? = null,
+    val maxTemp: Double? = null,
+    val rainfallMm: Double? = null,
+    val humidity: Int? = null,
+)
+
+@Serializable
+data class WeatherHistoryResponse(
+    val farmId: String,
+    val history: List<WeatherHistoryItem>,
 )

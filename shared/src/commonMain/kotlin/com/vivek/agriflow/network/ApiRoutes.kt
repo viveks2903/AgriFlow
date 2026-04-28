@@ -37,6 +37,7 @@ object ApiRoutes {
         const val FORECAST = "$BASE/weather/forecast"
         const val ALERTS = "$BASE/weather/alerts"
         const val ALERT_CONFIG = "$BASE/weather/alert-config"
+        const val HISTORY = "$BASE/weather/history"
     }
 
     object Disease {

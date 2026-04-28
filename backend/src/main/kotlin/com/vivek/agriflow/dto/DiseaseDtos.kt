@@ -24,5 +24,6 @@ data class DiseaseResultDto(
     val treatments: List<TreatmentDto>,
     val prevention: List<String>,
     val imageUrl: String?,
+    val cropType: String? = null,
     val diagnosedAt: LocalDateTime?,
 )
