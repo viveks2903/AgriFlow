@@ -10,6 +10,8 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
 
 class TokenProviderImpl(
     private val settings: Settings,
@@ -27,7 +29,7 @@ class TokenProviderImpl(
         return try {
             val client = HttpClient {
                 install(io.ktor.client.plugins.contentnegotiation.ContentNegotiation) {
-                    io.ktor.serialization.kotlinx.json.json(kotlinx.serialization.json.Json {
+                    json(Json {
                         ignoreUnknownKeys = true
                         isLenient = true
                     })

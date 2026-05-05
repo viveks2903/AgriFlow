@@ -1,0 +1,44 @@
+CREATE TABLE weather_history_entity (
+    local_id TEXT NOT NULL PRIMARY KEY,
+    farm_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    min_temp REAL,
+    max_temp REAL,
+    rainfall_mm REAL,
+    humidity INTEGER,
+    fetched_at_epoch_ms INTEGER NOT NULL,
+    UNIQUE(farm_id, date)
+);
+
+selectWeatherHistoryByFarmAndDateRange:
+SELECT *
+FROM weather_history_entity
+WHERE farm_id = ?
+  AND date BETWEEN ? AND ?
+ORDER BY date DESC;
+
+selectWeatherHistoryByFarm:
+SELECT *
+FROM weather_history_entity
+WHERE farm_id = ?
+ORDER BY date DESC;
+
+upsertWeatherHistory:
+INSERT OR REPLACE INTO weather_history_entity(
+    local_id,
+    farm_id,
+    date,
+    min_temp,
+    max_temp,
+    rainfall_mm,
+    humidity,
+    fetched_at_epoch_ms
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteWeatherHistoryByLocalId:
+DELETE FROM weather_history_entity
+WHERE local_id = ?;
+
+clearWeatherHistoryByFarm:
+DELETE FROM weather_history_entity
+WHERE farm_id = ?;

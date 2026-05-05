@@ -1,5 +1,6 @@
 package com.vivek.agriflow.repository.impl
 
+import com.vivek.agriflow.data.local.SessionStore
 import com.vivek.agriflow.domain.models.AuthTokens
 import com.vivek.agriflow.domain.models.User
 import com.vivek.agriflow.network.ApiRoutes
@@ -21,6 +22,7 @@ import io.ktor.client.request.setBody
 class AuthRepositoryImpl(
     private val client: HttpClient,
     private val tokenProvider: TokenProvider,
+    private val sessionStore: SessionStore,
 ) : AuthRepository {
 
     override suspend fun sendOtp(phone: String): Result<Unit> = runCatching {
@@ -36,6 +38,7 @@ class AuthRepositoryImpl(
             }.body()
             val tokens = AuthTokens(response.accessToken, response.refreshToken)
             tokenProvider.saveTokens(tokens)
+            sessionStore.saveUser(response.user)
             tokens to response.user
         }
 
@@ -51,13 +54,17 @@ class AuthRepositoryImpl(
     override suspend fun logout(): Result<Unit> = runCatching {
         client.post(ApiRoutes.Auth.LOGOUT)
         tokenProvider.clearTokens()
+        sessionStore.clear()
     }
 
-    override suspend fun getMe(): Result<User> = runCatching {
-        client.get(ApiRoutes.Auth.ME).body()
-    }
+    override suspend fun getMe(): Result<User> =
+        runCatching {
+            client.get(ApiRoutes.Auth.ME).body<User>().also(sessionStore::saveUser)
+        }.recoverCatching {
+            sessionStore.getUser() ?: throw it
+        }
 
     override suspend fun updateProfile(request: UpdateProfileRequest): Result<User> = runCatching {
-        client.put(ApiRoutes.Auth.PROFILE) { setBody(request) }.body()
+        client.put(ApiRoutes.Auth.PROFILE) { setBody(request) }.body<User>().also(sessionStore::saveUser)
     }
 }

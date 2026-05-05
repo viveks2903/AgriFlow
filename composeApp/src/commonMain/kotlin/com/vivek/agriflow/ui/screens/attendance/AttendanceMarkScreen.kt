@@ -33,10 +33,10 @@ fun AttendanceMarkScreen(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when {
-                state.isLoading -> {
+                state.isLoading && state.employees.isEmpty() -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
-                state.error != null -> {
+                state.error != null && state.employees.isEmpty() -> {
                     Column(
                         modifier = Modifier.align(Alignment.Center).padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -50,6 +50,17 @@ fun AttendanceMarkScreen(
                 }
                 else -> {
                     Column(modifier = Modifier.fillMaxSize()) {
+                        if (state.isLoading) {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                        if (state.error != null) {
+                            Text(
+                                text = state.error!!,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                        }
                         if (state.success != null) {
                             Snackbar(
                                 modifier = Modifier.padding(16.dp),

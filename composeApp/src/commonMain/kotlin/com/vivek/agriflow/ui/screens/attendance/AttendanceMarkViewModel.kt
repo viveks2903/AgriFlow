@@ -7,6 +7,8 @@ import com.vivek.agriflow.domain.models.Employee
 import com.vivek.agriflow.network.dto.MarkAttendanceRequest
 import com.vivek.agriflow.repository.AttendanceRepository
 import com.vivek.agriflow.repository.AuthRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,12 +40,13 @@ class AttendanceMarkViewModel(
     private val attendanceRepository: AttendanceRepository,
     private val authRepository: AuthRepository,
 ) : ViewModel() {
+    private var employeesJob: Job? = null
 
     private val _state = MutableStateFlow(AttendanceMarkState())
     val state: StateFlow<AttendanceMarkState> = _state.asStateFlow()
 
     init {
-        onAction(AttendanceMarkAction.LoadEmployees)
+        bootstrap()
     }
 
     fun onAction(action: AttendanceMarkAction) {
@@ -61,29 +64,19 @@ class AttendanceMarkViewModel(
     }
 
     private fun loadEmployees() {
+        val farmId = _state.value.farmId
+        if (farmId == null) {
+            bootstrap()
+            return
+        }
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true)
-            authRepository.getMe()
-                .onSuccess { user ->
-                    val farmId = user.farmId ?: return@onSuccess
-                    _state.value = _state.value.copy(farmId = farmId, userId = user.id)
-                    attendanceRepository.getEmployees(farmId)
-                        .onSuccess { employees ->
-                            val activeEmployees = employees.filter { it.isActive }
-                            _state.value = _state.value.copy(
-                                employees = activeEmployees,
-                                isLoading = false,
-                            )
-                        }
-                        .onFailure {
-                            _state.value = _state.value.copy(
-                                isLoading = false,
-                                error = it.message ?: "Failed to load employees",
-                            )
-                        }
-                }
+            _state.value = _state.value.copy(isLoading = true, error = null)
+            attendanceRepository.refreshEmployees(farmId)
                 .onFailure {
-                    _state.value = _state.value.copy(isLoading = false, error = it.message)
+                    _state.value = _state.value.copy(
+                        isLoading = false,
+                        error = it.message ?: "Failed to refresh employees",
+                    )
                 }
         }
     }
@@ -103,6 +96,7 @@ class AttendanceMarkViewModel(
                         employeeId = employeeId,
                         date = today,
                         status = status,
+                        markedBy = state.userId,
                     )
                 )
             }
@@ -110,13 +104,56 @@ class AttendanceMarkViewModel(
             if (failures.isEmpty()) {
                 _state.value = _state.value.copy(
                     isSaving = false,
-                    success = "Attendance saved for ${results.size} employees",
+                    success = "Attendance saved locally for ${results.size} employees",
                     attendanceMap = emptyMap(),
                 )
             } else {
                 _state.value = _state.value.copy(
                     isSaving = false,
                     error = "${failures.size} records failed to save",
+                )
+            }
+        }
+    }
+
+    private fun bootstrap() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLoading = true, error = null)
+            authRepository.getMe()
+                .onSuccess { user ->
+                    val resolvedFarmId = user.farmId
+                    if (resolvedFarmId.isNullOrBlank()) {
+                        _state.value = _state.value.copy(
+                            isLoading = false,
+                            error = "No farm is linked to this account",
+                        )
+                        return@onSuccess
+                    }
+                    _state.value = _state.value.copy(farmId = resolvedFarmId, userId = user.id)
+                    observeEmployees(resolvedFarmId)
+                    attendanceRepository.refreshEmployees(resolvedFarmId)
+                        .onFailure {
+                            _state.value = _state.value.copy(
+                                error = it.message ?: "Failed to refresh employees",
+                            )
+                        }
+                }
+                .onFailure {
+                    _state.value = _state.value.copy(
+                        isLoading = false,
+                        error = it.message ?: "Failed to load user",
+                    )
+                }
+        }
+    }
+
+    private fun observeEmployees(farmId: String) {
+        employeesJob?.cancel()
+        employeesJob = viewModelScope.launch {
+            attendanceRepository.observeEmployees(farmId).collectLatest { employees ->
+                _state.value = _state.value.copy(
+                    employees = employees.filter { it.isActive },
+                    isLoading = false,
                 )
             }
         }

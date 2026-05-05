@@ -9,6 +9,7 @@ import com.vivek.agriflow.repository.EmployeeRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.YearMonth
 import java.util.UUID
 
@@ -59,7 +60,14 @@ class AttendanceService(
     fun markAttendance(request: MarkAttendanceRequest, markedBy: String): AttendanceRecordDto {
         val existing = attendanceRepo.findByEmployeeIdAndDate(request.employeeId, request.date)
         if (existing != null) {
-            throw IllegalArgumentException("Attendance already marked for this date")
+            return attendanceRepo.save(
+                existing.copy(
+                    status = request.status,
+                    markedBy = markedBy,
+                    notes = request.notes,
+                    syncedAt = LocalDateTime.now(),
+                )
+            ).toDto()
         }
         val entity = AttendanceRecordEntity(
             id = UUID.randomUUID().toString(),
@@ -68,6 +76,7 @@ class AttendanceService(
             status = request.status,
             markedBy = markedBy,
             notes = request.notes,
+            syncedAt = LocalDateTime.now(),
         )
         return attendanceRepo.save(entity).toDto()
     }
@@ -84,6 +93,16 @@ class AttendanceService(
     fun getAttendanceHistory(employeeId: String, month: String?): List<AttendanceRecordDto> {
         val (start, end) = monthRange(month)
         return attendanceRepo.findByEmployeeIdAndDateBetween(employeeId, start, end).map { it.toDto() }
+    }
+
+    fun getFarmAttendanceRecords(farmId: String, month: String): List<AttendanceRecordDto> {
+        val employeeIds = employeeRepo.findByFarmId(farmId).map { it.id }
+        if (employeeIds.isEmpty()) {
+            return emptyList()
+        }
+        val (start, end) = monthRange(month)
+        return attendanceRepo.findByEmployeeIdInAndDateBetween(employeeIds, start, end)
+            .map { it.toDto() }
     }
 
     fun getAttendanceSummary(farmId: String, month: String): AttendanceSummaryDto {

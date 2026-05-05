@@ -32,10 +32,10 @@ fun AttendanceSummaryScreen(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when {
-                state.isLoading -> {
+                state.isLoading && state.summary == null -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
-                state.error != null -> {
+                state.error != null && state.summary == null -> {
                     Column(
                         modifier = Modifier.align(Alignment.Center).padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -49,38 +49,51 @@ fun AttendanceSummaryScreen(
                 }
                 state.summary != null -> {
                     val summary = state.summary!!
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize().padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        item {
-                            Text("Month: ${summary.month}", style = MaterialTheme.typography.titleMedium)
-                            Spacer(Modifier.height(8.dp))
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        if (state.isLoading) {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         }
-                        items(summary.employees) { emp ->
-                            Card(modifier = Modifier.fillMaxWidth()) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Text(emp.employeeName, style = MaterialTheme.typography.titleSmall)
-                                    Spacer(Modifier.height(4.dp))
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                    ) {
-                                        Column {
-                                            Text("Present: ${emp.presentDays}", style = MaterialTheme.typography.bodySmall)
-                                            Text("Absent: ${emp.absentDays}", style = MaterialTheme.typography.bodySmall)
+                        if (state.error != null) {
+                            Text(
+                                text = state.error!!,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                        }
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            item {
+                                Text("Month: ${summary.month}", style = MaterialTheme.typography.titleMedium)
+                                Spacer(Modifier.height(8.dp))
+                            }
+                            items(summary.employees) { emp ->
+                                Card(modifier = Modifier.fillMaxWidth()) {
+                                    Column(modifier = Modifier.padding(16.dp)) {
+                                        Text(emp.employeeName, style = MaterialTheme.typography.titleSmall)
+                                        Spacer(Modifier.height(4.dp))
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                        ) {
+                                            Column {
+                                                Text("Present: ${emp.presentDays}", style = MaterialTheme.typography.bodySmall)
+                                                Text("Absent: ${emp.absentDays}", style = MaterialTheme.typography.bodySmall)
+                                            }
+                                            Column(horizontalAlignment = Alignment.End) {
+                                                Text("Half: ${emp.halfDays}", style = MaterialTheme.typography.bodySmall)
+                                                Text("Leave: ${emp.leaveDays}", style = MaterialTheme.typography.bodySmall)
+                                            }
                                         }
-                                        Column(horizontalAlignment = Alignment.End) {
-                                            Text("Half: ${emp.halfDays}", style = MaterialTheme.typography.bodySmall)
-                                            Text("Leave: ${emp.leaveDays}", style = MaterialTheme.typography.bodySmall)
-                                        }
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(
+                                            "Total: Rs ${emp.totalAmount}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
                                     }
-                                    Spacer(Modifier.height(4.dp))
-                                    Text(
-                                        "Total: Rs ${emp.totalAmount}",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
                                 }
                             }
                         }

@@ -1,0 +1,77 @@
+CREATE TABLE field_alarm_entity (
+    local_id TEXT NOT NULL PRIMARY KEY,
+    remote_id TEXT,
+    farm_id TEXT NOT NULL,
+    field_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    activity_type TEXT NOT NULL,
+    scheduled_at TEXT NOT NULL,
+    recurrence_days INTEGER,
+    weather_condition TEXT,
+    is_ai_suggested INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0,
+    based_on_year INTEGER,
+    notes TEXT,
+    updated_at_epoch_ms INTEGER NOT NULL,
+    is_synced INTEGER AS kotlin.Boolean NOT NULL DEFAULT 1,
+    is_deleted INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0
+);
+
+selectAlarmsByFarm:
+SELECT *
+FROM field_alarm_entity
+WHERE farm_id = ? AND is_deleted = 0
+ORDER BY scheduled_at ASC;
+
+selectAlarmByLocalId:
+SELECT *
+FROM field_alarm_entity
+WHERE local_id = ?
+LIMIT 1;
+
+selectAlarmByRemoteId:
+SELECT *
+FROM field_alarm_entity
+WHERE remote_id = ?
+LIMIT 1;
+
+upsertAlarm:
+INSERT OR REPLACE INTO field_alarm_entity(
+    local_id,
+    remote_id,
+    farm_id,
+    field_id,
+    title,
+    activity_type,
+    scheduled_at,
+    recurrence_days,
+    weather_condition,
+    is_ai_suggested,
+    based_on_year,
+    notes,
+    updated_at_epoch_ms,
+    is_synced,
+    is_deleted
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+markAlarmDeleted:
+UPDATE field_alarm_entity
+SET is_deleted = 1,
+    is_synced = 0,
+    updated_at_epoch_ms = ?
+WHERE local_id = ?;
+
+markAlarmSynced:
+UPDATE field_alarm_entity
+SET remote_id = ?,
+    is_synced = ?,
+    updated_at_epoch_ms = ?,
+    is_deleted = ?
+WHERE local_id = ?;
+
+deleteAlarmByLocalId:
+DELETE FROM field_alarm_entity
+WHERE local_id = ?;
+
+clearSyncedAlarmsByFarm:
+DELETE FROM field_alarm_entity
+WHERE farm_id = ? AND is_synced = 1;

@@ -7,6 +7,8 @@ import com.vivek.agriflow.domain.models.FarmExpense
 import com.vivek.agriflow.network.dto.CreateExpenseRequest
 import com.vivek.agriflow.repository.AuthRepository
 import com.vivek.agriflow.repository.FinanceRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,6 +46,7 @@ class ExpenseViewModel(
     private val financeRepository: FinanceRepository,
     private val authRepository: AuthRepository,
 ) : ViewModel() {
+    private var expensesJob: Job? = null
 
     private val _state = MutableStateFlow(
         ExpenseState(
@@ -53,7 +56,7 @@ class ExpenseViewModel(
     val state: StateFlow<ExpenseState> = _state.asStateFlow()
 
     init {
-        onAction(ExpenseAction.LoadExpenses)
+        bootstrap()
     }
 
     fun onAction(action: ExpenseAction) {
@@ -71,25 +74,22 @@ class ExpenseViewModel(
     }
 
     private fun loadExpenses() {
+        val farmId = _state.value.farmId
+        if (farmId == null) {
+            bootstrap()
+            return
+        }
         viewModelScope.launch {
-            _state.value = _state.value.copy(isLoading = true)
-            authRepository.getMe()
-                .onSuccess { user ->
-                    val farmId = user.farmId ?: return@onSuccess
-                    _state.value = _state.value.copy(farmId = farmId)
-                    financeRepository.getExpenses(farmId)
-                        .onSuccess { expenses ->
-                            _state.value = _state.value.copy(expenses = expenses, isLoading = false)
-                        }
-                        .onFailure {
-                            _state.value = _state.value.copy(
-                                isLoading = false,
-                                error = it.message ?: "Failed to load expenses",
-                            )
-                        }
+            _state.value = _state.value.copy(isLoading = true, error = null)
+            financeRepository.refreshExpenses(farmId)
+                .onSuccess {
+                    _state.value = _state.value.copy(isLoading = false)
                 }
                 .onFailure {
-                    _state.value = _state.value.copy(isLoading = false, error = it.message)
+                    _state.value = _state.value.copy(
+                        isLoading = false,
+                        error = it.message ?: "Failed to refresh expenses",
+                    )
                 }
         }
     }
@@ -120,11 +120,10 @@ class ExpenseViewModel(
                 .onSuccess {
                     _state.value = _state.value.copy(
                         isSaving = false,
-                        success = "Expense saved",
+                        success = "Expense saved locally",
                         description = "",
                         amount = "",
                     )
-                    loadExpenses()
                 }
                 .onFailure {
                     _state.value = _state.value.copy(
@@ -138,10 +137,58 @@ class ExpenseViewModel(
     private fun deleteExpense(id: String) {
         viewModelScope.launch {
             financeRepository.deleteExpense(id)
-                .onSuccess { loadExpenses() }
+                .onSuccess {
+                    _state.value = _state.value.copy(success = "Expense removed locally", error = null)
+                }
                 .onFailure {
                     _state.value = _state.value.copy(error = it.message ?: "Failed to delete")
                 }
+        }
+    }
+
+    private fun bootstrap() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(isLoading = true, error = null)
+            authRepository.getMe()
+                .onSuccess { user ->
+                    val farmId = user.farmId
+                    if (farmId.isNullOrBlank()) {
+                        _state.value = _state.value.copy(
+                            isLoading = false,
+                            error = "No farm is linked to this account",
+                        )
+                        return@onSuccess
+                    }
+                    _state.value = _state.value.copy(farmId = farmId)
+                    observeExpenses(farmId)
+                    financeRepository.refreshExpenses(farmId)
+                        .onSuccess {
+                            _state.value = _state.value.copy(isLoading = false)
+                        }
+                        .onFailure {
+                            _state.value = _state.value.copy(
+                                isLoading = false,
+                                error = it.message ?: "Failed to refresh expenses",
+                            )
+                        }
+                }
+                .onFailure {
+                    _state.value = _state.value.copy(
+                        isLoading = false,
+                        error = it.message ?: "Failed to load user",
+                    )
+                }
+        }
+    }
+
+    private fun observeExpenses(farmId: String) {
+        expensesJob?.cancel()
+        expensesJob = viewModelScope.launch {
+            financeRepository.observeExpenses(farmId).collectLatest { expenses ->
+                _state.value = _state.value.copy(
+                    expenses = expenses,
+                )
+            }
         }
     }
 }

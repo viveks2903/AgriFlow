@@ -40,10 +40,10 @@ fun AlarmListScreen(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when {
-                state.isLoading -> {
+                state.isLoading && state.farmId == null -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
-                state.error != null -> {
+                state.error != null && state.farmId == null -> {
                     Column(
                         modifier = Modifier.align(Alignment.Center).padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -53,44 +53,92 @@ fun AlarmListScreen(
                         Button(onClick = { viewModel.onAction(AlarmListAction.LoadAlarms) }) { Text("Retry") }
                     }
                 }
-                state.alarms.isEmpty() -> {
-                    Text(
-                        "No alarms yet. Tap + to create one.",
-                        modifier = Modifier.align(Alignment.Center),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
                 else -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize().padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        items(state.alarms, key = { it.id }) { alarm ->
-                            Card(modifier = Modifier.fillMaxWidth()) {
-                                Row(
-                                    modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.Top,
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        if (state.isLoading) {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                        if (state.error != null) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    state.error!!,
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = { viewModel.onAction(AlarmListAction.LoadAlarms) }) {
+                                    Text("Retry")
+                                }
+                            }
+                        }
+
+                        if (state.alarms.isEmpty()) {
+                            Box(
+                                modifier = Modifier.fillMaxSize().padding(16.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(alarm.title, style = MaterialTheme.typography.titleSmall)
-                                        Text("${alarm.activity} — ${alarm.scheduledAt}", style = MaterialTheme.typography.bodyMedium)
-                                        val recurrence = alarm.recurrenceDays?.let { "Repeats every $it days" } ?: "One-time"
-                                        Text(
-                                            recurrence,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                        )
-                                        if (alarm.isAiSuggested) {
-                                            Text(
-                                                "AI Suggested",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.primary,
-                                            )
+                                    Text(
+                                        "No alarms yet. Tap + to create one.",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                    OutlinedButton(onClick = { viewModel.onAction(AlarmListAction.LoadAlarms) }) {
+                                        Text("Refresh")
+                                    }
+                                }
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize().padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                item {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text("Upcoming Alarms", style = MaterialTheme.typography.titleMedium)
+                                        TextButton(onClick = { viewModel.onAction(AlarmListAction.LoadAlarms) }) {
+                                            Text("Refresh")
                                         }
                                     }
-                                    IconButton(onClick = { viewModel.onAction(AlarmListAction.DeleteAlarm(alarm.id)) }) {
-                                        Icon(Icons.Default.Delete, "Delete", tint = MaterialTheme.colorScheme.error)
+                                }
+                                items(state.alarms, key = { it.id }) { alarm ->
+                                    Card(modifier = Modifier.fillMaxWidth()) {
+                                        Row(
+                                            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.Top,
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(alarm.title, style = MaterialTheme.typography.titleSmall)
+                                                Text("${alarm.activity} — ${alarm.scheduledAt}", style = MaterialTheme.typography.bodyMedium)
+                                                val recurrence = alarm.recurrenceDays?.let { "Repeats every $it days" } ?: "One-time"
+                                                Text(
+                                                    recurrence,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                                )
+                                                if (alarm.isAiSuggested) {
+                                                    Text(
+                                                        "AI Suggested",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.primary,
+                                                    )
+                                                }
+                                            }
+                                            IconButton(onClick = { viewModel.onAction(AlarmListAction.DeleteAlarm(alarm.id)) }) {
+                                                Icon(Icons.Default.Delete, "Delete", tint = MaterialTheme.colorScheme.error)
+                                            }
+                                        }
                                     }
                                 }
                             }

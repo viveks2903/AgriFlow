@@ -43,7 +43,7 @@ actual fun ImagePicker(
     }
 
     content(
-        onCameraClick = {
+        {
             val file = File(context.cacheDir, "camera_photo_${System.currentTimeMillis()}.jpg")
             photoUri = FileProvider.getUriForFile(
                 context,
@@ -52,7 +52,7 @@ actual fun ImagePicker(
             )
             cameraLauncher.launch(photoUri!!)
         },
-        onGalleryClick = {
+        {
             galleryLauncher.launch("image/*")
         },
     )

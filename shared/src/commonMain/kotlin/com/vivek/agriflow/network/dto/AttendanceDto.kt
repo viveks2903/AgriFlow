@@ -9,6 +9,8 @@ data class MarkAttendanceRequest(
     val date: String,
     val status: AttendanceStatus,
     val notes: String? = null,
+    val markedBy: String? = null,
+    val updatedAtEpochMs: Long? = null,
 )
 
 @Serializable

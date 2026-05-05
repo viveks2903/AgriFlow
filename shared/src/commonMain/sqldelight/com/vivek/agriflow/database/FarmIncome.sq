@@ -1,0 +1,88 @@
+CREATE TABLE farm_income_entity (
+    local_id TEXT NOT NULL PRIMARY KEY,
+    remote_id TEXT,
+    farm_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    crop_type TEXT NOT NULL,
+    quantity_kg REAL NOT NULL,
+    price_per_kg_rs REAL NOT NULL,
+    total_amount_rs REAL NOT NULL,
+    buyer TEXT,
+    updated_at_epoch_ms INTEGER NOT NULL,
+    is_synced INTEGER AS kotlin.Boolean NOT NULL DEFAULT 1,
+    is_deleted INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0
+);
+
+selectIncomeByFarmAndDateRange:
+SELECT *
+FROM farm_income_entity
+WHERE farm_id = ?
+  AND date BETWEEN ? AND ?
+  AND is_deleted = 0
+ORDER BY date DESC, updated_at_epoch_ms DESC;
+
+selectIncomeByFarm:
+SELECT *
+FROM farm_income_entity
+WHERE farm_id = ? AND is_deleted = 0
+ORDER BY date DESC, updated_at_epoch_ms DESC;
+
+selectIncomeByLocalId:
+SELECT *
+FROM farm_income_entity
+WHERE local_id = ?
+LIMIT 1;
+
+selectIncomeByRemoteId:
+SELECT *
+FROM farm_income_entity
+WHERE remote_id = ?
+LIMIT 1;
+
+upsertIncome:
+INSERT OR REPLACE INTO farm_income_entity(
+    local_id,
+    remote_id,
+    farm_id,
+    date,
+    crop_type,
+    quantity_kg,
+    price_per_kg_rs,
+    total_amount_rs,
+    buyer,
+    updated_at_epoch_ms,
+    is_synced,
+    is_deleted
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+markIncomeDeleted:
+UPDATE farm_income_entity
+SET is_deleted = 1,
+    is_synced = 0,
+    updated_at_epoch_ms = ?
+WHERE local_id = ?;
+
+markIncomeSynced:
+UPDATE farm_income_entity
+SET remote_id = ?,
+    is_synced = ?,
+    updated_at_epoch_ms = ?,
+    is_deleted = ?
+WHERE local_id = ?;
+
+deleteIncomeByLocalId:
+DELETE FROM farm_income_entity
+WHERE local_id = ?;
+
+clearSyncedIncomeByFarmAndRange:
+DELETE FROM farm_income_entity
+WHERE farm_id = ?
+  AND is_synced = 1
+  AND is_deleted = 0
+  AND date BETWEEN ? AND ?;
+
+clearSyncedIncomeByFarm:
+DELETE FROM farm_income_entity
+WHERE farm_id = ?
+  AND is_synced = 1
+  AND is_deleted = 0;

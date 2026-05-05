@@ -10,12 +10,6 @@ data class DiseaseDetectRequest(
     val farmId: String,
 )
 
-@Serializable
-data class DiseaseDetectResponse(
-    val result: DiseaseResult,
-)
+typealias DiseaseDetectResponse = DiseaseResult
 
-@Serializable
-data class DiseaseHistoryResponse(
-    val diagnoses: List<DiseaseResult>,
-)
+typealias DiseaseHistoryResponse = List<DiseaseResult>

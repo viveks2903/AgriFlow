@@ -1,0 +1,52 @@
+CREATE TABLE field_entity (
+    local_id TEXT NOT NULL PRIMARY KEY,
+    remote_id TEXT,
+    farm_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    area_acres REAL NOT NULL,
+    soil_type TEXT NOT NULL,
+    gps_polygon TEXT,
+    updated_at_epoch_ms INTEGER NOT NULL,
+    is_synced INTEGER AS kotlin.Boolean NOT NULL DEFAULT 1,
+    is_deleted INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0
+);
+
+selectFieldsByFarm:
+SELECT *
+FROM field_entity
+WHERE farm_id = ? AND is_deleted = 0
+ORDER BY name COLLATE NOCASE;
+
+selectFieldByLocalId:
+SELECT *
+FROM field_entity
+WHERE local_id = ?
+LIMIT 1;
+
+selectFieldByRemoteId:
+SELECT *
+FROM field_entity
+WHERE remote_id = ?
+LIMIT 1;
+
+upsertField:
+INSERT OR REPLACE INTO field_entity(
+    local_id,
+    remote_id,
+    farm_id,
+    name,
+    area_acres,
+    soil_type,
+    gps_polygon,
+    updated_at_epoch_ms,
+    is_synced,
+    is_deleted
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteFieldByLocalId:
+DELETE FROM field_entity
+WHERE local_id = ?;
+
+clearSyncedFieldsByFarm:
+DELETE FROM field_entity
+WHERE farm_id = ? AND is_synced = 1;

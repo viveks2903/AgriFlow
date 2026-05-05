@@ -1,0 +1,85 @@
+CREATE TABLE attendance_record_entity (
+    local_id TEXT NOT NULL PRIMARY KEY,
+    remote_id TEXT,
+    farm_id TEXT NOT NULL,
+    employee_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    status TEXT NOT NULL,
+    marked_by TEXT NOT NULL,
+    notes TEXT,
+    synced_at_epoch_ms INTEGER,
+    updated_at_epoch_ms INTEGER NOT NULL,
+    is_synced INTEGER AS kotlin.Boolean NOT NULL DEFAULT 1,
+    is_deleted INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0,
+    UNIQUE(employee_id, date)
+);
+
+selectAttendanceByEmployeeAndDateRange:
+SELECT *
+FROM attendance_record_entity
+WHERE employee_id = ?
+  AND date BETWEEN ? AND ?
+  AND is_deleted = 0
+ORDER BY date DESC;
+
+selectAttendanceByFarmAndDateRange:
+SELECT *
+FROM attendance_record_entity
+WHERE farm_id = ?
+  AND date BETWEEN ? AND ?
+  AND is_deleted = 0
+ORDER BY date DESC;
+
+selectAttendanceByEmployeeAndDate:
+SELECT *
+FROM attendance_record_entity
+WHERE employee_id = ?
+  AND date = ?
+LIMIT 1;
+
+selectAttendanceByLocalId:
+SELECT *
+FROM attendance_record_entity
+WHERE local_id = ?
+LIMIT 1;
+
+selectAttendanceByRemoteId:
+SELECT *
+FROM attendance_record_entity
+WHERE remote_id = ?
+LIMIT 1;
+
+upsertAttendanceRecord:
+INSERT OR REPLACE INTO attendance_record_entity(
+    local_id,
+    remote_id,
+    farm_id,
+    employee_id,
+    date,
+    status,
+    marked_by,
+    notes,
+    synced_at_epoch_ms,
+    updated_at_epoch_ms,
+    is_synced,
+    is_deleted
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteAttendanceByLocalId:
+DELETE FROM attendance_record_entity
+WHERE local_id = ?;
+
+markAttendanceSynced:
+UPDATE attendance_record_entity
+SET remote_id = ?,
+    synced_at_epoch_ms = ?,
+    updated_at_epoch_ms = ?,
+    is_synced = 1,
+    is_deleted = 0
+WHERE local_id = ?;
+
+clearSyncedAttendanceByFarmAndRange:
+DELETE FROM attendance_record_entity
+WHERE farm_id = ?
+  AND date BETWEEN ? AND ?
+  AND is_synced = 1;

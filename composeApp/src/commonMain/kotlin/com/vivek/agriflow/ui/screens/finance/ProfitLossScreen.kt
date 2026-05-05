@@ -28,6 +28,12 @@ fun ProfitLossScreen(
     viewModel: ProfitLossViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val summary = state.summary
+    val hasSummaryData = summary != null && (
+        summary.totalExpenses > 0.0 ||
+            summary.totalIncome > 0.0 ||
+            summary.expensesByCategory.isNotEmpty()
+        )
 
     Scaffold(
         topBar = {
@@ -43,10 +49,10 @@ fun ProfitLossScreen(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             when {
-                state.isLoading -> {
+                state.isLoading && !hasSummaryData -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
-                state.error != null -> {
+                state.error != null && !hasSummaryData -> {
                     Column(
                         modifier = Modifier.align(Alignment.Center).padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -56,64 +62,113 @@ fun ProfitLossScreen(
                         Button(onClick = { viewModel.loadSummary() }) { Text("Retry") }
                     }
                 }
-                state.summary != null -> {
-                    val summary = state.summary!!
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SummaryCard(
-                                title = "Total Income",
-                                value = "Rs ${summary.totalIncome}",
-                                container = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.weight(1f),
-                            )
-                            SummaryCard(
-                                title = "Total Expenses",
-                                value = "Rs ${summary.totalExpenses}",
-                                container = MaterialTheme.colorScheme.secondaryContainer,
-                                modifier = Modifier.weight(1f),
-                            )
+                hasSummaryData -> {
+                    val resolvedSummary = summary
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        if (state.isLoading) {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         }
-
-                        val profitColor =
-                            if (summary.profitLoss >= 0.0) MaterialTheme.colorScheme.tertiaryContainer
-                            else MaterialTheme.colorScheme.errorContainer
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = profitColor),
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(16.dp)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Column(Modifier.padding(16.dp)) {
-                                Text(
-                                    if (summary.profitLoss >= 0.0) "Net Profit" else "Net Loss",
-                                    style = MaterialTheme.typography.titleSmall,
-                                )
-                                Text("Rs ${abs(summary.profitLoss)}", style = MaterialTheme.typography.headlineSmall)
-                            }
-                        }
-
-                        if (summary.expensesByCategory.isNotEmpty()) {
-                            HorizontalDivider()
-                            Text("Expenses by Category", style = MaterialTheme.typography.titleMedium)
-
-                            summary.expensesByCategory.entries
-                                .sortedByDescending { it.value }
-                                .forEach { (cat, amount) ->
-                                    Card(modifier = Modifier.fillMaxWidth()) {
-                                        Row(
-                                            Modifier.padding(12.dp).fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Text(enumTitleCase(cat), style = MaterialTheme.typography.bodyLarge)
-                                            Text("Rs $amount", style = MaterialTheme.typography.titleSmall)
-                                        }
+                            if (state.error != null) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        state.error!!,
+                                        color = MaterialTheme.colorScheme.error,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    TextButton(onClick = { viewModel.loadSummary() }) {
+                                        Text("Retry")
                                     }
                                 }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                TextButton(onClick = { viewModel.loadSummary() }) {
+                                    Text("Refresh")
+                                }
+                            }
+
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                SummaryCard(
+                                    title = "Total Income",
+                                    value = "Rs ${resolvedSummary.totalIncome}",
+                                    container = MaterialTheme.colorScheme.primaryContainer,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                SummaryCard(
+                                    title = "Total Expenses",
+                                    value = "Rs ${resolvedSummary.totalExpenses}",
+                                    container = MaterialTheme.colorScheme.secondaryContainer,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+
+                            val profitColor =
+                                if (resolvedSummary.profitLoss >= 0.0) MaterialTheme.colorScheme.tertiaryContainer
+                                else MaterialTheme.colorScheme.errorContainer
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = profitColor),
+                            ) {
+                                Column(Modifier.padding(16.dp)) {
+                                    Text(
+                                        if (resolvedSummary.profitLoss >= 0.0) "Net Profit" else "Net Loss",
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    Text(
+                                        "Rs ${abs(resolvedSummary.profitLoss)}",
+                                        style = MaterialTheme.typography.headlineSmall,
+                                    )
+                                }
+                            }
+
+                            if (resolvedSummary.expensesByCategory.isNotEmpty()) {
+                                HorizontalDivider()
+                                Text("Expenses by Category", style = MaterialTheme.typography.titleMedium)
+
+                                resolvedSummary.expensesByCategory.entries
+                                    .sortedByDescending { it.value }
+                                    .forEach { (cat, amount) ->
+                                        Card(modifier = Modifier.fillMaxWidth()) {
+                                            Row(
+                                                Modifier.padding(12.dp).fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Text(enumTitleCase(cat), style = MaterialTheme.typography.bodyLarge)
+                                                Text("Rs $amount", style = MaterialTheme.typography.titleSmall)
+                                            }
+                                        }
+                                    }
+                            }
+                        }
+                    }
+                }
+                else -> {
+                    Column(
+                        modifier = Modifier.align(Alignment.Center).padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            "No finance records yet",
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        OutlinedButton(onClick = { viewModel.loadSummary() }) {
+                            Text("Refresh")
                         }
                     }
                 }

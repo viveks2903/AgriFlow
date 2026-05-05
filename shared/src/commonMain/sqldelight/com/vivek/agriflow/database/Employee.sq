@@ -1,0 +1,77 @@
+CREATE TABLE employee_entity (
+    local_id TEXT NOT NULL PRIMARY KEY,
+    remote_id TEXT,
+    farm_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    phone TEXT,
+    role TEXT NOT NULL,
+    daily_wage REAL NOT NULL,
+    join_date TEXT NOT NULL,
+    is_active INTEGER AS kotlin.Boolean NOT NULL DEFAULT 1,
+    updated_at_epoch_ms INTEGER NOT NULL,
+    is_synced INTEGER AS kotlin.Boolean NOT NULL DEFAULT 1,
+    is_deleted INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0
+);
+
+selectEmployeesByFarm:
+SELECT *
+FROM employee_entity
+WHERE farm_id = ? AND is_deleted = 0
+ORDER BY name COLLATE NOCASE;
+
+selectActiveEmployeesByFarm:
+SELECT *
+FROM employee_entity
+WHERE farm_id = ? AND is_deleted = 0 AND is_active = 1
+ORDER BY name COLLATE NOCASE;
+
+selectEmployeeByLocalId:
+SELECT *
+FROM employee_entity
+WHERE local_id = ?
+LIMIT 1;
+
+selectEmployeeByRemoteId:
+SELECT *
+FROM employee_entity
+WHERE remote_id = ?
+LIMIT 1;
+
+upsertEmployee:
+INSERT OR REPLACE INTO employee_entity(
+    local_id,
+    remote_id,
+    farm_id,
+    name,
+    phone,
+    role,
+    daily_wage,
+    join_date,
+    is_active,
+    updated_at_epoch_ms,
+    is_synced,
+    is_deleted
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteEmployeeByLocalId:
+DELETE FROM employee_entity
+WHERE local_id = ?;
+
+markEmployeeDeleted:
+UPDATE employee_entity
+SET is_deleted = 1,
+    is_synced = 0,
+    updated_at_epoch_ms = ?
+WHERE local_id = ?;
+
+markEmployeeSynced:
+UPDATE employee_entity
+SET remote_id = ?,
+    is_synced = ?,
+    updated_at_epoch_ms = ?,
+    is_deleted = ?
+WHERE local_id = ?;
+
+clearSyncedEmployeesByFarm:
+DELETE FROM employee_entity
+WHERE farm_id = ? AND is_synced = 1;

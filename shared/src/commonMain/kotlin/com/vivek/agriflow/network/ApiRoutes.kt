@@ -14,6 +14,7 @@ object ApiRoutes {
 
     object Farms {
         fun employees(farmId: String) = "$BASE/farms/$farmId/employees"
+        fun fields(farmId: String) = "$BASE/farms/$farmId/fields"
     }
 
     object Employees {
@@ -24,6 +25,7 @@ object ApiRoutes {
         const val MARK = "$BASE/attendance/mark"
         const val BULK_MARK = "$BASE/attendance/bulk-mark"
         fun history(employeeId: String) = "$BASE/attendance/$employeeId"
+        fun farmRecords(farmId: String) = "$BASE/attendance/farm/$farmId/records"
         fun summary(farmId: String) = "$BASE/attendance/summary/$farmId"
         fun export(farmId: String) = "$BASE/attendance/export/$farmId"
     }

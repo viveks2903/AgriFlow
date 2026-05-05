@@ -24,6 +24,13 @@ class AttendanceController(private val service: AttendanceService) {
     ): ResponseEntity<List<AttendanceRecordDto>> =
         ResponseEntity.ok(service.bulkMarkAttendance(request, auth.principal as String))
 
+    @GetMapping("/attendance/farm/{farmId}/records")
+    fun farmRecords(
+        @PathVariable farmId: String,
+        @RequestParam month: String,
+    ): ResponseEntity<List<AttendanceRecordDto>> =
+        ResponseEntity.ok(service.getFarmAttendanceRecords(farmId, month))
+
     @GetMapping("/attendance/{employeeId}")
     fun history(
         @PathVariable employeeId: String,
