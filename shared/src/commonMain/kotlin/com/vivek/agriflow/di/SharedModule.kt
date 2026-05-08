@@ -13,8 +13,10 @@ import com.vivek.agriflow.data.local.WeatherCacheStore
 import com.vivek.agriflow.data.local.WeatherLocalDataSource
 import com.vivek.agriflow.data.remote.AlarmRemoteDataSource
 import com.vivek.agriflow.data.remote.AttendanceRemoteDataSource
+import com.vivek.agriflow.data.remote.CropCalendarRemoteDataSource
 import com.vivek.agriflow.data.remote.FarmRemoteDataSource
 import com.vivek.agriflow.data.remote.FinanceRemoteDataSource
+import com.vivek.agriflow.data.remote.MandiRemoteDataSource
 import com.vivek.agriflow.data.remote.WeatherRemoteDataSource
 import com.vivek.agriflow.data.sync.SyncManager
 import com.vivek.agriflow.network.NetworkMonitor
@@ -25,16 +27,20 @@ import com.vivek.agriflow.notifications.AlarmScheduler
 import com.vivek.agriflow.repository.AlarmRepository
 import com.vivek.agriflow.repository.AttendanceRepository
 import com.vivek.agriflow.repository.AuthRepository
+import com.vivek.agriflow.repository.CropCalendarRepository
 import com.vivek.agriflow.repository.DiseaseRepository
 import com.vivek.agriflow.repository.FarmRepository
 import com.vivek.agriflow.repository.FinanceRepository
+import com.vivek.agriflow.repository.MandiRepository
 import com.vivek.agriflow.repository.WeatherRepository
 import com.vivek.agriflow.repository.impl.AlarmRepositoryImpl
 import com.vivek.agriflow.repository.impl.AttendanceRepositoryImpl
 import com.vivek.agriflow.repository.impl.AuthRepositoryImpl
+import com.vivek.agriflow.repository.impl.CropCalendarRepositoryImpl
 import com.vivek.agriflow.repository.impl.DiseaseRepositoryImpl
 import com.vivek.agriflow.repository.impl.FarmRepositoryImpl
 import com.vivek.agriflow.repository.impl.FinanceRepositoryImpl
+import com.vivek.agriflow.repository.impl.MandiRepositoryImpl
 import com.vivek.agriflow.repository.impl.WeatherRepositoryImpl
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.CoroutineScope
@@ -89,6 +95,8 @@ val sharedModule = module {
     single { FinanceRemoteDataSource(get()) }
     single { AlarmRemoteDataSource(get()) }
     single { FarmRemoteDataSource(get()) }
+    single { CropCalendarRemoteDataSource(get()) }
+    single { MandiRemoteDataSource(get()) }
     single { WeatherRemoteDataSource(get()) }
     single {
         SyncManager(
@@ -118,6 +126,8 @@ val sharedModule = module {
         )
     }
     single<WeatherRepository> { WeatherRepositoryImpl(get()) }
+    single<MandiRepository> { MandiRepositoryImpl(get()) }
+    single<CropCalendarRepository> { CropCalendarRepositoryImpl(get()) }
     single<DiseaseRepository> { DiseaseRepositoryImpl(get()) }
     single<FinanceRepository> {
         FinanceRepositoryImpl(

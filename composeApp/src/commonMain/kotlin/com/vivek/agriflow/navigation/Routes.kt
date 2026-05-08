@@ -10,6 +10,8 @@ import kotlinx.serialization.Serializable
 @Serializable object AttendanceMarkRoute
 @Serializable object AttendanceSummaryRoute
 @Serializable object WeatherRoute
+@Serializable object CropCalendarRoute
+@Serializable object MandiPricesRoute
 @Serializable object FertilizerCalcRoute
 @Serializable object PesticideCalcRoute
 @Serializable object SeedSpacingRoute

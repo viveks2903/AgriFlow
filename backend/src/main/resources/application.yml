@@ -40,5 +40,10 @@ agriflow:
   plantid:
     api-key: # Set your Plant.id API key here. Leave blank to use built-in knowledge base.
 
+  mandi:
+    data-gov-api-key: # Set data.gov.in API key here to enable live mandi prices.
+    data-gov-resource-id: # Set the Agmarknet resource id here when available.
+    data-gov-base-url: https://api.data.gov.in/resource
+
 server:
   port: 8080

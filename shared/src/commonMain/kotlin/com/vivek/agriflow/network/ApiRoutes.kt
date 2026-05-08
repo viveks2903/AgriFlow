@@ -42,6 +42,15 @@ object ApiRoutes {
         const val HISTORY = "$BASE/weather/history"
     }
 
+    object Mandi {
+        const val PRICES = "$BASE/mandi/prices"
+    }
+
+    object Calendar {
+        fun field(fieldId: String) = "$BASE/calendar/fields/$fieldId"
+        fun generate(fieldId: String) = "$BASE/calendar/fields/$fieldId/generate"
+    }
+
     object Disease {
         const val DETECT = "$BASE/disease/detect"
         const val HISTORY = "$BASE/disease/history"

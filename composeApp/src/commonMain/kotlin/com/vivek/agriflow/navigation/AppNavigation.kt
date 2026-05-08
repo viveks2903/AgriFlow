@@ -12,7 +12,9 @@ import com.vivek.agriflow.ui.screens.dashboard.DashboardScreen
 import com.vivek.agriflow.ui.screens.attendance.EmployeeListScreen
 import com.vivek.agriflow.ui.screens.attendance.AttendanceMarkScreen
 import com.vivek.agriflow.ui.screens.attendance.AttendanceSummaryScreen
+import com.vivek.agriflow.ui.screens.calendar.CropCalendarScreen
 import com.vivek.agriflow.ui.screens.weather.WeatherScreen
+import com.vivek.agriflow.ui.screens.mandi.MandiPricesScreen
 import com.vivek.agriflow.ui.screens.calculator.FertilizerCalcScreen
 import com.vivek.agriflow.ui.screens.calculator.PesticideCalcScreen
 import com.vivek.agriflow.ui.screens.calculator.SeedSpacingScreen
@@ -56,6 +58,8 @@ fun AppNavigation() {
                 onNavigateToAttendance = { navController.navigate(AttendanceMarkRoute) },
                 onNavigateToAttendanceSummary = { navController.navigate(AttendanceSummaryRoute) },
                 onNavigateToWeather = { navController.navigate(WeatherRoute) },
+                onNavigateToCropCalendar = { navController.navigate(CropCalendarRoute) },
+                onNavigateToMandiPrices = { navController.navigate(MandiPricesRoute) },
                 onNavigateToFertilizerCalc = { navController.navigate(FertilizerCalcRoute) },
                 onNavigateToExpenses = { navController.navigate(ExpenseRoute) },
                 onNavigateToProfitLoss = { navController.navigate(ProfitLossRoute) },
@@ -74,6 +78,12 @@ fun AppNavigation() {
         }
         composable<WeatherRoute> {
             WeatherScreen(onBack = { navController.popBackStack() })
+        }
+        composable<CropCalendarRoute> {
+            CropCalendarScreen(onBack = { navController.popBackStack() })
+        }
+        composable<MandiPricesRoute> {
+            MandiPricesScreen(onBack = { navController.popBackStack() })
         }
         composable<FertilizerCalcRoute> {
             FertilizerCalcScreen(onBack = { navController.popBackStack() })

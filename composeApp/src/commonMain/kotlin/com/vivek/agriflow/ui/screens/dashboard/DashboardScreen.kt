@@ -20,6 +20,8 @@ fun DashboardScreen(
     onNavigateToAttendance: () -> Unit = {},
     onNavigateToAttendanceSummary: () -> Unit = {},
     onNavigateToWeather: () -> Unit = {},
+    onNavigateToCropCalendar: () -> Unit = {},
+    onNavigateToMandiPrices: () -> Unit = {},
     onNavigateToFertilizerCalc: () -> Unit = {},
     onNavigateToExpenses: () -> Unit = {},
     onNavigateToProfitLoss: () -> Unit = {},
@@ -53,6 +55,8 @@ fun DashboardScreen(
             item { DashboardCard("Attendance", "Mark daily", onNavigateToAttendance) }
             item { DashboardCard("Summary", "Monthly report", onNavigateToAttendanceSummary) }
             item { DashboardCard("Weather", "Forecast & alerts", onNavigateToWeather) }
+            item { DashboardCard("Crop Calendar", "AI field plan", onNavigateToCropCalendar) }
+            item { DashboardCard("Mandi Prices", "Today's market rates", onNavigateToMandiPrices) }
             item { DashboardCard("Fertilizer", "NPK calculator", onNavigateToFertilizerCalc) }
             item { DashboardCard("Expenses", "Track costs", onNavigateToExpenses) }
             item { DashboardCard("Profit/Loss", "Financial summary", onNavigateToProfitLoss) }
