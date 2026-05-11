@@ -18,6 +18,8 @@ import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.isSuccess
 
 class AuthRepositoryImpl(
     private val client: HttpClient,
@@ -33,13 +35,26 @@ class AuthRepositoryImpl(
 
     override suspend fun verifyOtp(phone: String, otp: String): Result<Pair<AuthTokens, User>> =
         runCatching {
-            val response: VerifyOtpResponse = client.post(ApiRoutes.Auth.VERIFY_OTP) {
+            val response = client.post(ApiRoutes.Auth.VERIFY_OTP) {
                 setBody(VerifyOtpRequest(phone, otp))
-            }.body()
-            val tokens = AuthTokens(response.accessToken, response.refreshToken)
+            }
+            if (!response.status.isSuccess()) {
+                val message = when (response.status) {
+                    HttpStatusCode.Forbidden,
+                    HttpStatusCode.Unauthorized,
+                    HttpStatusCode.BadRequest,
+                    -> "Invalid OTP"
+
+                    else -> "Failed to verify OTP"
+                }
+                throw IllegalStateException(message)
+            }
+
+            val body: VerifyOtpResponse = response.body()
+            val tokens = AuthTokens(body.accessToken, body.refreshToken)
             tokenProvider.saveTokens(tokens)
-            sessionStore.saveUser(response.user)
-            tokens to response.user
+            sessionStore.saveUser(body.user)
+            tokens to body.user
         }
 
     override suspend fun refreshToken(refreshToken: String): Result<AuthTokens> = runCatching {

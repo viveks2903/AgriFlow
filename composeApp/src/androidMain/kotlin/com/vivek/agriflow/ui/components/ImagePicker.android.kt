@@ -1,10 +1,15 @@
 package com.vivek.agriflow.ui.components
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -23,6 +29,15 @@ actual fun ImagePicker(
 ) {
     val context = LocalContext.current
     var photoUri by remember { mutableStateOf<Uri?>(null) }
+
+    fun preparePhotoUri(): Uri {
+        val file = File(context.cacheDir, "camera_photo_${System.currentTimeMillis()}.jpg")
+        return FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            file,
+        ).also { photoUri = it }
+    }
 
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -42,20 +57,53 @@ actual fun ImagePicker(
         }
     }
 
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            launchCameraCapture(
+                context = context,
+                photoUri = preparePhotoUri(),
+                cameraLauncher = cameraLauncher,
+                onLaunchFailed = { photoUri = null },
+            )
+        } else {
+            photoUri = null
+            Toast.makeText(context, "Camera permission is required to take a photo.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     content(
         {
-            val file = File(context.cacheDir, "camera_photo_${System.currentTimeMillis()}.jpg")
-            photoUri = FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                file,
-            )
-            cameraLauncher.launch(photoUri!!)
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                launchCameraCapture(
+                    context = context,
+                    photoUri = preparePhotoUri(),
+                    cameraLauncher = cameraLauncher,
+                    onLaunchFailed = { photoUri = null },
+                )
+            } else {
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            }
         },
         {
             galleryLauncher.launch("image/*")
         },
     )
+}
+
+private fun launchCameraCapture(
+    context: Context,
+    photoUri: Uri,
+    cameraLauncher: ActivityResultLauncher<Uri>,
+    onLaunchFailed: () -> Unit,
+) {
+    try {
+        cameraLauncher.launch(photoUri)
+    } catch (_: SecurityException) {
+        onLaunchFailed()
+        Toast.makeText(context, "Camera permission is unavailable. Please try again.", Toast.LENGTH_SHORT).show()
+    }
 }
 
 private fun uriToBase64(context: android.content.Context, uri: Uri): String? {

@@ -25,6 +25,8 @@ private fun enumTitleCase(e: Enum<*>): String =
 @Composable
 fun ProfitLossScreen(
     onBack: () -> Unit,
+    onOpenAnalytics: () -> Unit = {},
+    onOpenLoanReport: () -> Unit = {},
     viewModel: ProfitLossViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -42,6 +44,14 @@ fun ProfitLossScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    TextButton(onClick = onOpenAnalytics) {
+                        Text("Analytics")
+                    }
+                    TextButton(onClick = onOpenLoanReport) {
+                        Text("Report")
                     }
                 },
             )

@@ -1,6 +1,7 @@
 package com.vivek.agriflow.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
@@ -18,7 +19,9 @@ import com.vivek.agriflow.ui.screens.mandi.MandiPricesScreen
 import com.vivek.agriflow.ui.screens.calculator.FertilizerCalcScreen
 import com.vivek.agriflow.ui.screens.calculator.PesticideCalcScreen
 import com.vivek.agriflow.ui.screens.calculator.SeedSpacingScreen
+import com.vivek.agriflow.ui.screens.finance.AnalyticsScreen
 import com.vivek.agriflow.ui.screens.finance.ExpenseScreen
+import com.vivek.agriflow.ui.screens.finance.LoanReportScreen
 import com.vivek.agriflow.ui.screens.finance.ProfitLossScreen
 import com.vivek.agriflow.ui.screens.disease.DiseaseDetectScreen
 import com.vivek.agriflow.ui.screens.disease.DiagnosisHistoryScreen
@@ -31,16 +34,20 @@ fun AppNavigation() {
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = AuthGraphRoute) {
         navigation<AuthGraphRoute>(startDestination = PhoneInputRoute) {
-            composable<PhoneInputRoute> {
-                val parentEntry = navController.getBackStackEntry(AuthGraphRoute)
+            composable<PhoneInputRoute> { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(AuthGraphRoute)
+                }
                 val authViewModel: AuthViewModel = koinViewModel(viewModelStoreOwner = parentEntry)
                 PhoneInputScreen(
                     onOtpSent = { navController.navigate(OtpVerificationRoute) },
                     viewModel = authViewModel,
                 )
             }
-            composable<OtpVerificationRoute> {
-                val parentEntry = navController.getBackStackEntry(AuthGraphRoute)
+            composable<OtpVerificationRoute> { backStackEntry ->
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(AuthGraphRoute)
+                }
                 val authViewModel: AuthViewModel = koinViewModel(viewModelStoreOwner = parentEntry)
                 OtpVerificationScreen(
                     onVerified = {
@@ -98,7 +105,17 @@ fun AppNavigation() {
             ExpenseScreen(onBack = { navController.popBackStack() })
         }
         composable<ProfitLossRoute> {
-            ProfitLossScreen(onBack = { navController.popBackStack() })
+            ProfitLossScreen(
+                onBack = { navController.popBackStack() },
+                onOpenAnalytics = { navController.navigate(AnalyticsRoute) },
+                onOpenLoanReport = { navController.navigate(LoanReportRoute) },
+            )
+        }
+        composable<AnalyticsRoute> {
+            AnalyticsScreen(onBack = { navController.popBackStack() })
+        }
+        composable<LoanReportRoute> {
+            LoanReportScreen(onBack = { navController.popBackStack() })
         }
         composable<DiseaseDetectRoute> {
             DiseaseDetectScreen(onBack = { navController.popBackStack() })

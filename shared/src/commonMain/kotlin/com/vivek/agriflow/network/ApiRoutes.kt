@@ -67,6 +67,8 @@ object ApiRoutes {
         const val EXPENSES = "$BASE/finance/expenses"
         const val INCOME = "$BASE/finance/income"
         const val SUMMARY = "$BASE/finance/summary"
+        const val ANALYTICS = "$BASE/finance/analytics"
+        const val LOAN_REPORT = "$BASE/finance/loan-report"
     }
 
     object Storage {

@@ -18,6 +18,8 @@ import kotlinx.serialization.Serializable
 @Serializable object ExpenseRoute
 @Serializable object IncomeRoute
 @Serializable object ProfitLossRoute
+@Serializable object AnalyticsRoute
+@Serializable object LoanReportRoute
 @Serializable object DiseaseDetectRoute
 @Serializable object DiagnosisHistoryRoute
 @Serializable object AlarmListRoute

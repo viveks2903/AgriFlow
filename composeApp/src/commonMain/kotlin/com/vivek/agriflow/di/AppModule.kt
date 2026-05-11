@@ -10,7 +10,9 @@ import com.vivek.agriflow.ui.screens.calendar.CropCalendarViewModel
 import com.vivek.agriflow.ui.screens.dashboard.DashboardViewModel
 import com.vivek.agriflow.ui.screens.disease.DiseaseDetectViewModel
 import com.vivek.agriflow.ui.screens.disease.DiagnosisHistoryViewModel
+import com.vivek.agriflow.ui.screens.finance.AnalyticsViewModel
 import com.vivek.agriflow.ui.screens.finance.ExpenseViewModel
+import com.vivek.agriflow.ui.screens.finance.LoanReportViewModel
 import com.vivek.agriflow.ui.screens.finance.ProfitLossViewModel
 import com.vivek.agriflow.ui.screens.mandi.MandiPricesViewModel
 import com.vivek.agriflow.ui.screens.weather.WeatherViewModel
@@ -26,7 +28,9 @@ val appModule = module {
     viewModelOf(::WeatherViewModel)
     viewModelOf(::CropCalendarViewModel)
     viewModelOf(::MandiPricesViewModel)
+    viewModelOf(::AnalyticsViewModel)
     viewModelOf(::ExpenseViewModel)
+    viewModelOf(::LoanReportViewModel)
     viewModelOf(::ProfitLossViewModel)
     viewModelOf(::DiseaseDetectViewModel)
     viewModelOf(::DiagnosisHistoryViewModel)

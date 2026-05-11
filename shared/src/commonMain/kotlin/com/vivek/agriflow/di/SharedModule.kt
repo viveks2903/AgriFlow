@@ -11,11 +11,13 @@ import com.vivek.agriflow.data.local.SessionStore
 import com.vivek.agriflow.data.local.SyncQueueLocalDataSource
 import com.vivek.agriflow.data.local.WeatherCacheStore
 import com.vivek.agriflow.data.local.WeatherLocalDataSource
+import com.vivek.agriflow.data.remote.AnalyticsRemoteDataSource
 import com.vivek.agriflow.data.remote.AlarmRemoteDataSource
 import com.vivek.agriflow.data.remote.AttendanceRemoteDataSource
 import com.vivek.agriflow.data.remote.CropCalendarRemoteDataSource
 import com.vivek.agriflow.data.remote.FarmRemoteDataSource
 import com.vivek.agriflow.data.remote.FinanceRemoteDataSource
+import com.vivek.agriflow.data.remote.LoanReportRemoteDataSource
 import com.vivek.agriflow.data.remote.MandiRemoteDataSource
 import com.vivek.agriflow.data.remote.WeatherRemoteDataSource
 import com.vivek.agriflow.data.sync.SyncManager
@@ -24,6 +26,8 @@ import com.vivek.agriflow.network.TokenProvider
 import com.vivek.agriflow.network.TokenProviderImpl
 import com.vivek.agriflow.network.createHttpClient
 import com.vivek.agriflow.notifications.AlarmScheduler
+import com.vivek.agriflow.reports.LoanReportSharer
+import com.vivek.agriflow.repository.AnalyticsRepository
 import com.vivek.agriflow.repository.AlarmRepository
 import com.vivek.agriflow.repository.AttendanceRepository
 import com.vivek.agriflow.repository.AuthRepository
@@ -31,8 +35,10 @@ import com.vivek.agriflow.repository.CropCalendarRepository
 import com.vivek.agriflow.repository.DiseaseRepository
 import com.vivek.agriflow.repository.FarmRepository
 import com.vivek.agriflow.repository.FinanceRepository
+import com.vivek.agriflow.repository.LoanReportRepository
 import com.vivek.agriflow.repository.MandiRepository
 import com.vivek.agriflow.repository.WeatherRepository
+import com.vivek.agriflow.repository.impl.AnalyticsRepositoryImpl
 import com.vivek.agriflow.repository.impl.AlarmRepositoryImpl
 import com.vivek.agriflow.repository.impl.AttendanceRepositoryImpl
 import com.vivek.agriflow.repository.impl.AuthRepositoryImpl
@@ -40,6 +46,7 @@ import com.vivek.agriflow.repository.impl.CropCalendarRepositoryImpl
 import com.vivek.agriflow.repository.impl.DiseaseRepositoryImpl
 import com.vivek.agriflow.repository.impl.FarmRepositoryImpl
 import com.vivek.agriflow.repository.impl.FinanceRepositoryImpl
+import com.vivek.agriflow.repository.impl.LoanReportRepositoryImpl
 import com.vivek.agriflow.repository.impl.MandiRepositoryImpl
 import com.vivek.agriflow.repository.impl.WeatherRepositoryImpl
 import com.russhwolf.settings.Settings
@@ -68,6 +75,7 @@ val sharedModule = module {
     single { WeatherCacheStore(get(), get()) }
     single { NetworkMonitor() }
     single { AlarmScheduler() }
+    single { LoanReportSharer() }
 
     single { EmployeeLocalDataSource(get()) }
     single { FieldLocalDataSource(get()) }
@@ -91,8 +99,10 @@ val sharedModule = module {
         )
     }
 
+    single { AnalyticsRemoteDataSource(get()) }
     single { AttendanceRemoteDataSource(get()) }
     single { FinanceRemoteDataSource(get()) }
+    single { LoanReportRemoteDataSource(get()) }
     single { AlarmRemoteDataSource(get()) }
     single { FarmRemoteDataSource(get()) }
     single { CropCalendarRemoteDataSource(get()) }
@@ -115,6 +125,8 @@ val sharedModule = module {
     }
 
     single<AuthRepository> { AuthRepositoryImpl(get(), get(), get()) }
+    single<AnalyticsRepository> { AnalyticsRepositoryImpl(get()) }
+    single<LoanReportRepository> { LoanReportRepositoryImpl(get()) }
     single<AttendanceRepository> {
         AttendanceRepositoryImpl(
             appScope = get(named("appScope")),
