@@ -3,14 +3,14 @@ spring:
     name: agriflow
 
   datasource:
-    url: jdbc:h2:mem:agriflow;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5431/agriflow}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:org.postgresql.Driver}
+    username: ${SPRING_DATASOURCE_USERNAME:agriflow}
+    password: ${SPRING_DATASOURCE_PASSWORD:agriflow}
 
   h2:
     console:
-      enabled: true
+      enabled: false
       path: /h2-console
 
   jpa:

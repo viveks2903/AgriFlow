@@ -1,6 +1,7 @@
 package com.vivek.agriflow.network
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.plugins.auth.providers.bearer
@@ -13,10 +14,17 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
-fun createHttpClient(
+expect fun createHttpClient(
     baseUrl: String,
     tokenProvider: TokenProvider,
-): HttpClient = HttpClient {
+): HttpClient
+
+internal fun HttpClientConfig<*>.commonConfig(
+    baseUrl: String,
+    tokenProvider: TokenProvider,
+) {
+    expectSuccess = true
+
     defaultRequest {
         url(baseUrl)
         contentType(ContentType.Application.Json)
@@ -42,6 +50,10 @@ fun createHttpClient(
             }
             refreshTokens {
                 tokenProvider.refreshTokens()?.let { BearerTokens(it.accessToken, it.refreshToken) }
+            }
+            sendWithoutRequest { request ->
+                val path = request.url.build().encodedPath
+                path.startsWith("/api/") && !path.startsWith("/api/auth/")
             }
         }
     }

@@ -80,3 +80,8 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
     }
 }
+
+dependencies {
+    "debugImplementation"(libs.chucker)
+    "releaseImplementation"(libs.chucker.no.op)
+}

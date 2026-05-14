@@ -48,16 +48,25 @@ in your IDE's toolbar or run it directly from the terminal:
 
 ### Build and Run Server
 
-To build and run the development version of the server, use the run configuration from the run widget
+To build and run the development version of the backend, use the run configuration from the run widget
 in your IDE's toolbar or run it directly from the terminal:
 - on macOS/Linux
   ```shell
-  ./gradlew :server:run
+  ./gradlew :backend:bootRun
   ```
 - on Windows
   ```shell
-  .\gradlew.bat :server:run
+  .\gradlew.bat :backend:bootRun
   ```
+
+The backend uses PostgreSQL by default. Local defaults are:
+- database: `agriflow`
+- username: `agriflow`
+- password: `agriflow`
+- url: `jdbc:postgresql://localhost:5431/agriflow`
+
+Override these with the standard `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,
+`SPRING_DATASOURCE_PASSWORD`, and `SPRING_DATASOURCE_DRIVER_CLASS_NAME` environment variables.
 
 ### Build and Run Web Application
 
