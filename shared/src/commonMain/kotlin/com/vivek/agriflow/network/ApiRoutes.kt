@@ -4,10 +4,6 @@ object ApiRoutes {
     const val BASE = "/api"
 
     object Auth {
-        const val SEND_OTP = "$BASE/auth/send-otp"
-        const val VERIFY_OTP = "$BASE/auth/verify-otp"
-        const val REFRESH = "$BASE/auth/refresh"
-        const val LOGOUT = "$BASE/auth/logout"
         const val ME = "$BASE/auth/me"
         const val PROFILE = "$BASE/auth/profile"
     }

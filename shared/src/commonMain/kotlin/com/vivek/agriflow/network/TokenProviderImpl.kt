@@ -1,21 +1,24 @@
 package com.vivek.agriflow.network
 
 import com.vivek.agriflow.domain.models.AuthTokens
-import com.vivek.agriflow.network.dto.RefreshTokenRequest
-import com.vivek.agriflow.network.dto.RefreshTokenResponse
+import com.vivek.agriflow.network.dto.SupabaseRefreshTokenRequest
+import com.vivek.agriflow.network.dto.SupabaseTokenResponse
 import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.post
+import io.ktor.client.request.header
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
 class TokenProviderImpl(
     private val settings: Settings,
-    private val baseUrl: String,
+    private val supabaseUrl: String,
+    private val supabaseApiKey: String,
 ) : TokenProvider {
 
     override suspend fun getTokens(): AuthTokens? {
@@ -35,12 +38,25 @@ class TokenProviderImpl(
                     })
                 }
             }
-            val response: RefreshTokenResponse = client.post("$baseUrl${ApiRoutes.Auth.REFRESH}") {
-                contentType(ContentType.Application.Json)
-                setBody(RefreshTokenRequest(refresh))
-            }.body()
-            client.close()
-            val tokens = AuthTokens(response.accessToken, response.refreshToken)
+            val tokens = try {
+                val response = client.post("${supabaseUrl.trimEnd('/')}/auth/v1/token?grant_type=refresh_token") {
+                    contentType(ContentType.Application.Json)
+                    header("apikey", supabaseApiKey)
+                    setBody(SupabaseRefreshTokenRequest(refresh))
+                }
+                if (response.status.isSuccess()) {
+                    val body: SupabaseTokenResponse = response.body()
+                    AuthTokens(body.accessToken, body.refreshToken)
+                } else {
+                    null
+                }
+            } finally {
+                client.close()
+            }
+            if (tokens == null) {
+                clearTokens()
+                return null
+            }
             saveTokens(tokens)
             tokens
         } catch (e: Exception) {

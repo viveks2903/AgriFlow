@@ -16,6 +16,9 @@ import com.vivek.agriflow.ui.screens.finance.LoanReportViewModel
 import com.vivek.agriflow.ui.screens.finance.ProfitLossViewModel
 import com.vivek.agriflow.ui.screens.mandi.MandiPricesViewModel
 import com.vivek.agriflow.ui.screens.weather.WeatherViewModel
+import com.vivek.agriflow.ui.screens.advisor.FarmPlanViewModel
+import com.vivek.agriflow.ui.screens.advisor.SellOrHoldViewModel
+import com.vivek.agriflow.ui.screens.advisor.SprayLogViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -36,4 +39,7 @@ val appModule = module {
     viewModelOf(::DiagnosisHistoryViewModel)
     viewModelOf(::AlarmListViewModel)
     viewModelOf(::CreateAlarmViewModel)
+    viewModelOf(::FarmPlanViewModel)
+    viewModelOf(::SprayLogViewModel)
+    viewModelOf(::SellOrHoldViewModel)
 }

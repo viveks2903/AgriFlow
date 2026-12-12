@@ -16,7 +16,8 @@ junit = "4.13.2"
 koin = "4.0.4"
 kotlin = "2.3.0"
 kotlinx-coroutines = "1.10.2"
-kotlinx-datetime = "0.6.2"
+# 0.7.1 is pulled in by material3 1.10; the -compat build keeps the 0.6.x Clock/Instant API our code uses.
+kotlinx-datetime = "0.7.1-0.6.x-compat"
 kotlinx-serialization = "1.8.1"
 ktor = "3.3.3"
 logback = "1.5.24"
@@ -49,6 +50,7 @@ compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-previ
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
 koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
+koin-test = { module = "io.insert-koin:koin-test", version.ref = "koin" }
 
 kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }

@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5431/agriflow}
+    username: ${SPRING_DATASOURCE_USERNAME:agriflow}
+    password: ${SPRING_DATASOURCE_PASSWORD:agriflow}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+agriflow:
+  security:
+    expose-swagger-public: true
+    expose-actuator-public: true

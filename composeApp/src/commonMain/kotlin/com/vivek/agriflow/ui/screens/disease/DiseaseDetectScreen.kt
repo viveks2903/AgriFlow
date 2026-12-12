@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,6 +19,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun DiseaseDetectScreen(
     onBack: () -> Unit,
+    onOpenHistory: () -> Unit = {},
     viewModel: DiseaseDetectViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -29,6 +31,11 @@ fun DiseaseDetectScreen(
             TopAppBar(
                 title = { Text("Crop Disease Detection") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                actions = {
+                    IconButton(onClick = onOpenHistory) {
+                        Icon(Icons.Default.History, contentDescription = "Scan history")
+                    }
+                },
             )
         },
     ) { padding ->

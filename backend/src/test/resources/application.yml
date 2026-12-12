@@ -8,3 +8,7 @@ spring:
   h2:
     console:
       enabled: false
+
+agriflow:
+  supabase:
+    url: https://example.supabase.co

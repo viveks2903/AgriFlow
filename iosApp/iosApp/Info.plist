@@ -2,6 +2,16 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>AgriFlowApiBaseUrl</key>
+	<string>$(AGRIFLOW_API_BASE_URL)</string>
+	<key>AgriFlowAppDisplayName</key>
+	<string>$(AGRIFLOW_APP_DISPLAY_NAME)</string>
+	<key>AgriFlowEnvironmentName</key>
+	<string>$(AGRIFLOW_ENV_NAME)</string>
+	<key>AgriFlowSupabaseApiKey</key>
+	<string>$(AGRIFLOW_SUPABASE_API_KEY)</string>
+	<key>AgriFlowSupabaseUrl</key>
+	<string>$(AGRIFLOW_SUPABASE_URL)</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 </dict>

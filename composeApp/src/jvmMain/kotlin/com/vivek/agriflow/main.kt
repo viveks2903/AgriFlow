@@ -9,7 +9,7 @@ fun main() {
     application {
         Window(
             onCloseRequest = ::exitApplication,
-            title = "AgriFlow",
+            title = PlatformRuntimeConfig.current.appDisplayName,
         ) {
             App()
         }

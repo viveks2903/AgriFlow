@@ -6,6 +6,7 @@ import io.ktor.client.engine.darwin.Darwin
 actual fun createHttpClient(
     baseUrl: String,
     tokenProvider: TokenProvider,
+    networkLoggingEnabled: Boolean,
 ): HttpClient = HttpClient(Darwin) {
-    commonConfig(baseUrl, tokenProvider)
+    commonConfig(baseUrl, tokenProvider, networkLoggingEnabled)
 }

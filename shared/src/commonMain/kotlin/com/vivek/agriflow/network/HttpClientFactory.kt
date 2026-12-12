@@ -17,11 +17,13 @@ import kotlinx.serialization.json.Json
 expect fun createHttpClient(
     baseUrl: String,
     tokenProvider: TokenProvider,
+    networkLoggingEnabled: Boolean,
 ): HttpClient
 
 internal fun HttpClientConfig<*>.commonConfig(
     baseUrl: String,
     tokenProvider: TokenProvider,
+    networkLoggingEnabled: Boolean,
 ) {
     expectSuccess = true
 
@@ -39,8 +41,10 @@ internal fun HttpClientConfig<*>.commonConfig(
         })
     }
 
-    install(Logging) {
-        level = LogLevel.HEADERS
+    if (networkLoggingEnabled) {
+        install(Logging) {
+            level = LogLevel.HEADERS
+        }
     }
 
     install(Auth) {
@@ -53,7 +57,7 @@ internal fun HttpClientConfig<*>.commonConfig(
             }
             sendWithoutRequest { request ->
                 val path = request.url.build().encodedPath
-                path.startsWith("/api/") && !path.startsWith("/api/auth/")
+                path.startsWith("/api/")
             }
         }
     }

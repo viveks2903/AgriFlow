@@ -9,7 +9,7 @@ actual fun ImagePicker(
 ) {
     // iOS camera/gallery integration — to be implemented with UIImagePickerController
     content(
-        onCameraClick = { /* TODO: iOS camera */ },
-        onGalleryClick = { /* TODO: iOS gallery */ },
+        { /* TODO: iOS camera */ }, // onCameraClick
+        { /* TODO: iOS gallery */ }, // onGalleryClick
     )
 }

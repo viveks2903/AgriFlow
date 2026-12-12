@@ -9,6 +9,8 @@ import com.vivek.agriflow.network.dto.WeatherAlertItem
 import com.vivek.agriflow.network.dto.WeatherHistoryItem
 import com.vivek.agriflow.repository.AuthRepository
 import com.vivek.agriflow.repository.WeatherRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,12 +43,22 @@ class WeatherViewModel(
             _state.value = _state.value.copy(isLoading = true, error = null)
             authRepository.getMe()
                 .onSuccess { user ->
-                    val farmId = user.farmId ?: return@onSuccess
+                    val farmId = user.farmId
+                    if (farmId.isNullOrBlank()) {
+                        _state.value = _state.value.copy(
+                            isLoading = false,
+                            error = "No farm is linked to this account",
+                        )
+                        return@onSuccess
+                    }
 
-                    // Load weather, alerts, and history in parallel
-                    val weatherResult = weatherRepository.getCurrentWeather(farmId)
-                    val alertsResult = weatherRepository.getAlerts(farmId)
-                    val historyResult = weatherRepository.getWeatherHistory(farmId)
+                    // Weather, alerts and history are independent, so fetch them concurrently.
+                    val (weatherResult, alertsResult, historyResult) = coroutineScope {
+                        val weather = async { weatherRepository.getCurrentWeather(farmId) }
+                        val alerts = async { weatherRepository.getAlerts(farmId) }
+                        val history = async { weatherRepository.getWeatherHistory(farmId) }
+                        Triple(weather.await(), alerts.await(), history.await())
+                    }
 
                     weatherResult.onSuccess { response ->
                         _state.value = _state.value.copy(
@@ -66,14 +78,14 @@ class WeatherViewModel(
                         _state.value = _state.value.copy(history = response.history)
                     }
 
-                    val anyFailed = weatherResult.isFailure && alertsResult.isFailure
+                    val failure = weatherResult.exceptionOrNull()
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        error = if (anyFailed) "Failed to load weather data" else null,
+                        error = failure?.let { it.message ?: "Failed to load weather data" },
                     )
                 }
                 .onFailure {
-                    _state.value = _state.value.copy(isLoading = false, error = it.message)
+                    _state.value = _state.value.copy(isLoading = false, error = it.message ?: "Failed to load profile")
                 }
         }
     }

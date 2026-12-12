@@ -9,7 +9,7 @@ actual fun ImagePicker(
 ) {
     // Desktop — no camera, gallery could use JFileChooser but not critical
     content(
-        onCameraClick = { /* Not available on desktop */ },
-        onGalleryClick = { /* TODO: JFileChooser */ },
+        { /* Not available on desktop */ }, // onCameraClick
+        { /* TODO: JFileChooser */ }, // onGalleryClick
     )
 }

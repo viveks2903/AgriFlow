@@ -9,7 +9,7 @@ actual fun ImagePicker(
 ) {
     // Web — could use file input element but not critical for MVP
     content(
-        onCameraClick = { /* Not available on web */ },
-        onGalleryClick = { /* TODO: HTML file input */ },
+        { /* Not available on web */ }, // onCameraClick
+        { /* TODO: HTML file input */ }, // onGalleryClick
     )
 }

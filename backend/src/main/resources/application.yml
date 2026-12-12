@@ -2,11 +2,11 @@ spring:
   application:
     name: agriflow
 
+  profiles:
+    default: local
+
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5431/agriflow}
     driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:org.postgresql.Driver}
-    username: ${SPRING_DATASOURCE_USERNAME:agriflow}
-    password: ${SPRING_DATASOURCE_PASSWORD:agriflow}
 
   h2:
     console:
@@ -23,27 +23,49 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
   jackson:
     serialization:
       write-dates-as-timestamps: false
     default-property-inclusion: non_null
 
-agriflow:
-  jwt:
-    secret: agriflow-dev-jwt-secret-key-change-in-production-must-be-at-least-256-bits-long
-    access-token-expiry-minutes: 15
-    refresh-token-expiry-days: 30
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
-  otp:
-    provider: dev
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+agriflow:
+  security:
+    expose-swagger-public: false
+    expose-actuator-public: false
+    expose-h2-console-public: false
+
+  supabase:
+    url: ${AGRIFLOW_SUPABASE_URL:https://your-project-ref.supabase.co}
+    required-audience: ${AGRIFLOW_SUPABASE_REQUIRED_AUDIENCE:authenticated}
 
   plantid:
-    api-key: # Set your Plant.id API key here. Leave blank to use built-in knowledge base.
+    api-key: ${AGRIFLOW_PLANT_ID_API_KEY:}
 
   mandi:
-    data-gov-api-key: # Set data.gov.in API key here to enable live mandi prices.
-    data-gov-resource-id: # Set the Agmarknet resource id here when available.
-    data-gov-base-url: https://api.data.gov.in/resource
+    data-gov-api-key: ${AGRIFLOW_MANDI_API_KEY:}
+    data-gov-resource-id: ${AGRIFLOW_MANDI_RESOURCE_ID:}
+    data-gov-base-url: ${AGRIFLOW_MANDI_BASE_URL:https://api.data.gov.in/resource}
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful

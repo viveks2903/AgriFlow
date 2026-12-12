@@ -7,8 +7,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.vivek.agriflow.ui.screens.auth.AuthViewModel
-import com.vivek.agriflow.ui.screens.auth.PhoneInputScreen
-import com.vivek.agriflow.ui.screens.auth.OtpVerificationScreen
+import com.vivek.agriflow.ui.screens.auth.PhonePasswordScreen
+import com.vivek.agriflow.ui.screens.dashboard.DashboardDestination
 import com.vivek.agriflow.ui.screens.dashboard.DashboardScreen
 import com.vivek.agriflow.ui.screens.attendance.EmployeeListScreen
 import com.vivek.agriflow.ui.screens.attendance.AttendanceMarkScreen
@@ -27,30 +27,23 @@ import com.vivek.agriflow.ui.screens.disease.DiseaseDetectScreen
 import com.vivek.agriflow.ui.screens.disease.DiagnosisHistoryScreen
 import com.vivek.agriflow.ui.screens.alarm.AlarmListScreen
 import com.vivek.agriflow.ui.screens.alarm.CreateAlarmScreen
+import com.vivek.agriflow.ui.screens.advisor.FarmPlanScreen
+import com.vivek.agriflow.ui.screens.advisor.SellOrHoldScreen
+import com.vivek.agriflow.ui.screens.advisor.SprayLogScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = AuthGraphRoute) {
-        navigation<AuthGraphRoute>(startDestination = PhoneInputRoute) {
-            composable<PhoneInputRoute> { backStackEntry ->
+        navigation<AuthGraphRoute>(startDestination = PhonePasswordRoute) {
+            composable<PhonePasswordRoute> { backStackEntry ->
                 val parentEntry = remember(backStackEntry) {
                     navController.getBackStackEntry(AuthGraphRoute)
                 }
                 val authViewModel: AuthViewModel = koinViewModel(viewModelStoreOwner = parentEntry)
-                PhoneInputScreen(
-                    onOtpSent = { navController.navigate(OtpVerificationRoute) },
-                    viewModel = authViewModel,
-                )
-            }
-            composable<OtpVerificationRoute> { backStackEntry ->
-                val parentEntry = remember(backStackEntry) {
-                    navController.getBackStackEntry(AuthGraphRoute)
-                }
-                val authViewModel: AuthViewModel = koinViewModel(viewModelStoreOwner = parentEntry)
-                OtpVerificationScreen(
-                    onVerified = {
+                PhonePasswordScreen(
+                    onSignedIn = {
                         navController.navigate(DashboardRoute) {
                             popUpTo(AuthGraphRoute) { inclusive = true }
                         }
@@ -61,18 +54,25 @@ fun AppNavigation() {
         }
         composable<DashboardRoute> {
             DashboardScreen(
-                onNavigateToEmployees = { navController.navigate(EmployeeListRoute) },
-                onNavigateToAttendance = { navController.navigate(AttendanceMarkRoute) },
-                onNavigateToAttendanceSummary = { navController.navigate(AttendanceSummaryRoute) },
-                onNavigateToWeather = { navController.navigate(WeatherRoute) },
-                onNavigateToCropCalendar = { navController.navigate(CropCalendarRoute) },
-                onNavigateToMandiPrices = { navController.navigate(MandiPricesRoute) },
-                onNavigateToFertilizerCalc = { navController.navigate(FertilizerCalcRoute) },
-                onNavigateToExpenses = { navController.navigate(ExpenseRoute) },
-                onNavigateToProfitLoss = { navController.navigate(ProfitLossRoute) },
-                onNavigateToDisease = { navController.navigate(DiseaseDetectRoute) },
-                onNavigateToAlarms = { navController.navigate(AlarmListRoute) },
+                onNavigate = { destination -> navController.navigate(destination.toRoute()) },
+                onLoggedOut = {
+                    navController.navigate(AuthGraphRoute) {
+                        popUpTo(DashboardRoute) { inclusive = true }
+                    }
+                },
             )
+        }
+        composable<FarmPlanRoute> {
+            FarmPlanScreen(
+                onBack = { navController.popBackStack() },
+                onOpenSprayLog = { navController.navigate(SprayLogRoute) },
+            )
+        }
+        composable<SprayLogRoute> {
+            SprayLogScreen(onBack = { navController.popBackStack() })
+        }
+        composable<SellOrHoldRoute> {
+            SellOrHoldScreen(onBack = { navController.popBackStack() })
         }
         composable<EmployeeListRoute> {
             EmployeeListScreen(onBack = { navController.popBackStack() })
@@ -118,7 +118,10 @@ fun AppNavigation() {
             LoanReportScreen(onBack = { navController.popBackStack() })
         }
         composable<DiseaseDetectRoute> {
-            DiseaseDetectScreen(onBack = { navController.popBackStack() })
+            DiseaseDetectScreen(
+                onBack = { navController.popBackStack() },
+                onOpenHistory = { navController.navigate(DiagnosisHistoryRoute) },
+            )
         }
         composable<DiagnosisHistoryRoute> {
             DiagnosisHistoryScreen(onBack = { navController.popBackStack() })
@@ -133,4 +136,27 @@ fun AppNavigation() {
             CreateAlarmScreen(onBack = { navController.popBackStack() })
         }
     }
+}
+
+private fun DashboardDestination.toRoute(): Any = when (this) {
+    DashboardDestination.Employees -> EmployeeListRoute
+    DashboardDestination.Attendance -> AttendanceMarkRoute
+    DashboardDestination.AttendanceSummary -> AttendanceSummaryRoute
+    DashboardDestination.FarmPlan -> FarmPlanRoute
+    DashboardDestination.SprayLog -> SprayLogRoute
+    DashboardDestination.SellOrHold -> SellOrHoldRoute
+    DashboardDestination.Weather -> WeatherRoute
+    DashboardDestination.CropCalendar -> CropCalendarRoute
+    DashboardDestination.DiseaseDetect -> DiseaseDetectRoute
+    DashboardDestination.DiagnosisHistory -> DiagnosisHistoryRoute
+    DashboardDestination.Mandi -> MandiPricesRoute
+    DashboardDestination.Expenses -> ExpenseRoute
+    DashboardDestination.ProfitLoss -> ProfitLossRoute
+    DashboardDestination.Analytics -> AnalyticsRoute
+    DashboardDestination.LoanReport -> LoanReportRoute
+    DashboardDestination.FertilizerCalc -> FertilizerCalcRoute
+    DashboardDestination.PesticideCalc -> PesticideCalcRoute
+    DashboardDestination.SeedSpacing -> SeedSpacingRoute
+    DashboardDestination.Alarms -> AlarmListRoute
+    DashboardDestination.CreateAlarm -> CreateAlarmRoute
 }

@@ -22,6 +22,7 @@ import com.vivek.agriflow.data.remote.MandiRemoteDataSource
 import com.vivek.agriflow.data.remote.WeatherRemoteDataSource
 import com.vivek.agriflow.data.sync.SyncManager
 import com.vivek.agriflow.network.NetworkMonitor
+import com.vivek.agriflow.advisor.SprayLogStore
 import com.vivek.agriflow.network.TokenProvider
 import com.vivek.agriflow.network.TokenProviderImpl
 import com.vivek.agriflow.network.createHttpClient
@@ -73,6 +74,7 @@ val sharedModule = module {
     single { LocalDatabase(get()) }
     single { SessionStore(get(), get()) }
     single { WeatherCacheStore(get(), get()) }
+    single { SprayLogStore(get(), get()) }
     single { NetworkMonitor() }
     single { AlarmScheduler() }
     single { LoanReportSharer() }
@@ -88,7 +90,8 @@ val sharedModule = module {
     single<TokenProvider> {
         TokenProviderImpl(
             settings = get(),
-            baseUrl = get(named("baseUrl")),
+            supabaseUrl = get(named("supabaseUrl")),
+            supabaseApiKey = get(named("supabaseApiKey")),
         )
     }
 
@@ -96,6 +99,7 @@ val sharedModule = module {
         createHttpClient(
             baseUrl = get(named("baseUrl")),
             tokenProvider = get(),
+            networkLoggingEnabled = get(named("networkLoggingEnabled")),
         )
     }
 
@@ -124,7 +128,15 @@ val sharedModule = module {
         )
     }
 
-    single<AuthRepository> { AuthRepositoryImpl(get(), get(), get()) }
+    single<AuthRepository> {
+        AuthRepositoryImpl(
+            client = get(),
+            tokenProvider = get(),
+            sessionStore = get(),
+            supabaseUrl = get(named("supabaseUrl")),
+            supabaseApiKey = get(named("supabaseApiKey")),
+        )
+    }
     single<AnalyticsRepository> { AnalyticsRepositoryImpl(get()) }
     single<LoanReportRepository> { LoanReportRepositoryImpl(get()) }
     single<AttendanceRepository> {

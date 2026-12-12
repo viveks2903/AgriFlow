@@ -17,7 +17,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.hours
 
@@ -146,7 +145,7 @@ class CreateAlarmViewModel(
             _state.value = s.copy(error = "Enter a valid date and time")
             return
         }
-        if (scheduledAt.toInstant(TimeZone.currentSystemDefault()) <= Clock.System.now()) {
+        if (scheduledAt <= Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())) {
             _state.value = s.copy(error = "Pick a future time for the reminder")
             return
         }

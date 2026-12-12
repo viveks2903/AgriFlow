@@ -1,31 +1,38 @@
 package com.vivek.agriflow.network.dto
 
-import com.vivek.agriflow.domain.models.User
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
 
 @Serializable
-data class SendOtpRequest(val phone: String)
-
-@Serializable
-data class SendOtpResponse(val message: String)
-
-@Serializable
-data class VerifyOtpRequest(val phone: String, val otp: String)
-
-@Serializable
-data class VerifyOtpResponse(
-    val accessToken: String,
-    val refreshToken: String,
-    val user: User,
+data class SupabasePasswordSignInRequest(
+    val phone: String,
+    val password: String,
 )
 
 @Serializable
-data class RefreshTokenRequest(val refreshToken: String)
+data class SupabaseRefreshTokenRequest(
+    @SerialName("refresh_token")
+    val refreshToken: String,
+)
 
 @Serializable
-data class RefreshTokenResponse(
+data class SupabaseTokenResponse(
+    @SerialName("access_token")
     val accessToken: String,
+    @SerialName("refresh_token")
     val refreshToken: String,
+    @SerialName("expires_in")
+    val expiresIn: Long? = null,
+    @SerialName("token_type")
+    val tokenType: String? = null,
+)
+
+@Serializable
+data class SupabaseErrorResponse(
+    val error: String? = null,
+    @SerialName("error_description")
+    val errorDescription: String? = null,
+    val msg: String? = null,
 )
 
 @Serializable

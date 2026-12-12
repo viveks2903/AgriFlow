@@ -10,6 +10,7 @@ import io.ktor.client.engine.okhttp.OkHttp
 actual fun createHttpClient(
     baseUrl: String,
     tokenProvider: TokenProvider,
+    networkLoggingEnabled: Boolean,
 ): HttpClient {
     val context = AndroidPlatformContext.requireContext()
     val chuckerInterceptor = ChuckerInterceptor.Builder(context)
@@ -25,7 +26,7 @@ actual fun createHttpClient(
         .build()
 
     return HttpClient(OkHttp) {
-        commonConfig(baseUrl, tokenProvider)
+        commonConfig(baseUrl, tokenProvider, networkLoggingEnabled)
         engine {
             addInterceptor(chuckerInterceptor)
         }
